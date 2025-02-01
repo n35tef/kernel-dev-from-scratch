@@ -2,19 +2,33 @@
 #include "config.h"
 #include "memory.h"
 #include "kernel.h"
+#include "io.h"
 
 
 struct idt_desc idt_descriptors[MYOS_TOTAL_INTERRUPTS];
 struct idtr_desc idtr_descriptor;
 
 extern void idt_load(struct idtr_desc *ptr);
+extern void int21h();
+extern void no_interrupt();
 
-void idt_divzero_handler()
+void int21h_handler()
+{
+    kprint("Keyboard pressed\n");
+    outb(0x20, 0x20);
+}
+
+void no_interrupt_handler()
+{
+    outb(0x20, 0x20);
+}
+
+void idt_divzero()
 {
     kprint("\nDivide by zero error!\n");
 }
 
-void idt_call_int_handler() {
+void idt_call_int() {
     kprint("\nint handler called\n");
 }
 
@@ -36,8 +50,13 @@ void idt_init()
     idtr_descriptor.base = (uint32_t)idt_descriptors;
 
     // set these before load !
-    idt_set(0, idt_divzero_handler);
-    idt_set(32, idt_call_int_handler);
+    //idt_set(0, idt_divzero);
+    //idt_set(32, idt_call);
+    for (int i=0; i< MYOS_TOTAL_INTERRUPTS; ++i) {
+        idt_set(i, no_interrupt);
+    }
+    // idt_set(0, idt_divzero);
+    idt_set(0x21, int21h);
     // load the interrupt descriptor table
     idt_load(&idtr_descriptor);
 

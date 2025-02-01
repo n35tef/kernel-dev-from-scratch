@@ -64,7 +64,7 @@ void terminal_init()
 }
 
 // extern void divzero_problem();
-extern void call_int();
+// extern void call_int();
 // extern void clear_int();
 
 void kernel_main()
@@ -78,8 +78,9 @@ void kernel_main()
   terminal_init();
   kprint("Hello worlds!\nThis is newline");
   idt_init();
+  enable_interrupts();
   // call_int();
   // divzero_problem();
   // while (1) { };
-  outb(0x60, 0xff);
+  // outb(0x60, 0xff);
 }

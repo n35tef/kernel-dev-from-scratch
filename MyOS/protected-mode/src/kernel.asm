@@ -2,6 +2,7 @@
 global _start
 global divzero_problem
 global call_int
+;global clear_int
 extern kernel_main
 
 CODE_SEG equ 0x08
@@ -32,5 +33,8 @@ divzero_problem:
 
 call_int:
   int 32
+
+;clear_int:
+;  iret
 
 times 512-($ - $$) db 0

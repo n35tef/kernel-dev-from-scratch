@@ -23,7 +23,7 @@ void idt_set(int interrupt_no, void *addr)
     struct idt_desc * desc = &idt_descriptors[interrupt_no];
     desc->offset_1 = (uint32_t) addr & 0x0000ffff;
     desc->selector = KERNEL_CODE_SELECTOR;
-    desc->zero = 0x00;
+    desc->ist = 0x00;
     // wiki.osdev.org/interrupt_descriptor_table
     desc->type_attr = 0xEE;
     desc->offset_2 = (uint32_t) addr >> 16;
@@ -35,10 +35,10 @@ void idt_init()
     idtr_descriptor.limit = sizeof(idt_descriptors) - 1;
     idtr_descriptor.base = (uint32_t)idt_descriptors;
 
-    // load the interrupt descriptor table
-    idt_load(&idtr_descriptor);
-
+    // set these before load !
     idt_set(0, idt_divzero_handler);
     idt_set(32, idt_call_int_handler);
+    // load the interrupt descriptor table
+    idt_load(&idtr_descriptor);
 
 }

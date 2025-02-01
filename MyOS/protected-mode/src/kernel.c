@@ -2,6 +2,7 @@
 #include <stddef.h>
 #include "kernel.h"
 #include "idt.h"
+#include "io.h"
 
 uint16_t *video_mem = 0;
 int terminal_row = 0;
@@ -62,8 +63,9 @@ void terminal_init()
   }
 }
 
-extern void divzero_problem();
+// extern void divzero_problem();
 extern void call_int();
+// extern void clear_int();
 
 void kernel_main()
 {
@@ -76,8 +78,8 @@ void kernel_main()
   terminal_init();
   kprint("Hello worlds!\nThis is newline");
   idt_init();
-  call_int();
+  // call_int();
   // divzero_problem();
-
-  while (1) { }
+  // while (1) { };
+  outb(0x60, 0xff);
 }

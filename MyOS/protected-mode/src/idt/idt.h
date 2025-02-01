@@ -7,7 +7,7 @@ struct idt_desc
 {
     uint16_t offset_1; // offset bits 0 - 15
     uint16_t selector; // Selector thats in our GDT
-    uint8_t zero; // unused
+    uint8_t ist;      // bits 0..2 holds Interrupt Stack Table offset, others zero.
     uint8_t type_attr; // descriptor type and attr
     uint16_t offset_2; // offset bits 16-31
 } __attribute__((packed));

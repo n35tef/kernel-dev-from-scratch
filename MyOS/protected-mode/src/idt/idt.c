@@ -55,7 +55,7 @@ void idt_init()
     for (int i=0; i< MYOS_TOTAL_INTERRUPTS; ++i) {
         idt_set(i, no_interrupt);
     }
-    // idt_set(0, idt_divzero);
+    idt_set(0, idt_divzero);
     idt_set(0x21, int21h);
     // load the interrupt descriptor table
     idt_load(&idtr_descriptor);

@@ -8,6 +8,9 @@ uint16_t *video_mem = 0;
 int terminal_row = 0;
 int terminal_col = 0;
 
+extern void enable_interrupts();
+extern void disable_interrupts();
+
 size_t strlen(const char * str)
 {
   size_t len = 0;

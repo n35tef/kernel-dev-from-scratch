@@ -6,6 +6,7 @@ global insb
 global insw
 global outb
 global outw
+
 insb:
     push ebp
     mov ebp, esp
@@ -13,7 +14,6 @@ insb:
     xor eax, eax
     mov edx, [ebp+8]
     in al, dx
-
 
     pop ebp
     ret
@@ -26,7 +26,6 @@ insw:
     mov edx, [ebp+8]
     in ax, dx
 
-
     pop ebp
     ret
 
@@ -34,7 +33,7 @@ outb:
     push ebp
     mov ebp, esp
 
-    xor eax, [ebp+12]
+    mov eax, [ebp+12]
     mov edx, [ebp+8]
     out dx, al
 

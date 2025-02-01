@@ -25,7 +25,7 @@ _start:
   
   ; remap the master PIC
   mov al, 00010001b
-  out 0x20, al ; tell master pic what?
+  out 0x20, al ; tell master pic
   
   mov al, 0x20 ; interrupt 0x20 where master isr should start
   out 0x21, al

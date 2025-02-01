@@ -1,5 +1,7 @@
 [BITS 32]
 global _start
+global divzero_problem
+global call_int
 extern kernel_main
 
 CODE_SEG equ 0x08
@@ -23,5 +25,12 @@ _start:
   call kernel_main
 
   jmp $
+
+divzero_problem:
+  mov eax,0
+  div eax
+
+call_int:
+  int 32
 
 times 512-($ - $$) db 0

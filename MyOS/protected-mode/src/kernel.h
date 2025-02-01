@@ -8,6 +8,7 @@
 #define CYAN 3
 
 void kernel_main();
+void kprint(const char *str);
 
 #endif
 

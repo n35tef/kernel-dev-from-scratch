@@ -1,6 +1,7 @@
 #include <stdint.h>
 #include <stddef.h>
 #include "kernel.h"
+#include "idt.h"
 
 uint16_t *video_mem = 0;
 int terminal_row = 0;
@@ -40,7 +41,7 @@ void terminal_writechar(char c, char colour)
   }
 }
 
-void print(const char *str)
+void kprint(const char *str)
 {
   size_t len = strlen(str);
   for (int i=0; i<len; ++i) {
@@ -61,6 +62,9 @@ void terminal_init()
   }
 }
 
+extern void divzero_problem();
+extern void call_int();
+
 void kernel_main()
 {
   // first byte = char; second byte = color
@@ -70,7 +74,10 @@ void kernel_main()
   //video_mem[0] = 0x0341; // endianness 0x4103 prints garbage
   //video_mem[1] = 0x0343;
   terminal_init();
-  print("Hello worlds!\nThis is newline");
+  kprint("Hello worlds!\nThis is newline");
+  idt_init();
+  call_int();
+  // divzero_problem();
 
-
+  while (1) { }
 }

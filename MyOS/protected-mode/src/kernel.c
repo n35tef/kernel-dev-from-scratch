@@ -4,6 +4,7 @@
 #include "kheap.h"
 #include "idt.h"
 #include "io.h"
+#include "paging.h"
 
 uint16_t *video_mem = 0;
 int terminal_row = 0;
@@ -71,6 +72,8 @@ void terminal_init()
 // extern void call_int();
 // extern void clear_int();
 
+static struct paging_4gb_chunk * kernel_chunk = 0;
+
 void kernel_main()
 {
   // first byte = char; second byte = color
@@ -85,7 +88,13 @@ void kernel_main()
   kheap_init();
   
   idt_init();
+
+  kernel_chunk = \
+      paging_new_4gb(PAGING_IS_WRITABLE | PAGING_IS_PRESENT | PAGING_ACCESS_FROM_ALL);
   
+  paging_switch(paging_4gb_chunk_get_directory(kernel_chunk));
+
+  enable_paging();
   enable_interrupts();
 
   // void *ptr = kmalloc(50);

@@ -72,7 +72,7 @@ void terminal_init()
 // extern void call_int();
 // extern void clear_int();
 
-static struct paging_4gb_chunk * kernel_chunk = 0;
+static struct paging_4gb_chunk *kernel_chunk = 0;
 
 void kernel_main()
 {
@@ -94,7 +94,19 @@ void kernel_main()
   
   paging_switch(paging_4gb_chunk_get_directory(kernel_chunk));
 
+  char *ptr = kzalloc(4096);
+  paging_set(paging_4gb_chunk_get_directory(kernel_chunk), \
+      (void *)0x1000, (uint32_t)ptr | PAGING_ACCESS_FROM_ALL | \
+      PAGING_IS_PRESENT | PAGING_IS_WRITABLE);
+
   enable_paging();
+
+  char *ptr2 = (char *)0x1000;
+  ptr2[0] = 'A';
+  ptr2[1] = 'B';
+  kprint(ptr2);
+  kprint(ptr);
+
   enable_interrupts();
 
   // void *ptr = kmalloc(50);

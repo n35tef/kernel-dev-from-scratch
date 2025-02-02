@@ -1,6 +1,7 @@
 #include <stdint.h>
 #include <stddef.h>
 #include "kernel.h"
+#include "kheap.h"
 #include "idt.h"
 #include "io.h"
 
@@ -80,8 +81,19 @@ void kernel_main()
   //video_mem[1] = 0x0343;
   terminal_init();
   kprint("Hello worlds!\nThis is newline");
+  
+  kheap_init();
+  
   idt_init();
+  
   enable_interrupts();
+
+  // void *ptr = kmalloc(50);
+  // void *ptr2 = kmalloc(5000);
+  // void *ptr3 = kmalloc(5600);
+  // kfree(ptr);
+  // void *ptr4 = kmalloc(50);
+  // if (ptr || ptr2 || ptr3 || ptr4) ;
   // call_int();
   // divzero_problem();
   // while (1) { };

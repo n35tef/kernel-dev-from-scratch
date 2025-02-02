@@ -1,6 +1,7 @@
 FILES := ./build/kernel.asm.o ./build/kernel.o ./build/idt/idt.asm.o \
-		./build/idt/idt.o ./build/memory/memory.o ./build/io/io.asm.o
-INCLUDES := -I./src -I./src/idt -I./src/memory -I./src/io
+		./build/idt/idt.o ./build/memory/memory.o ./build/io/io.asm.o \
+		./build/memory/heap/heap.o ./build/memory/heap/kheap.o
+INCLUDES := -I./src -I./src/idt -I./src/memory -I./src/io -I./src/memory/heap
 FLAGS := -ggdb3 -ffreestanding -falign-jumps -falign-functions -falign-labels \
 				-falign-loops -fstrength-reduce -fomit-frame-pointer \
 				-finline-functions -Wno-unused-function -fno-builtin \
@@ -36,6 +37,14 @@ all: ./bin/boot.bin ./bin/kernel.bin
 ./build/memory/memory.o: ./src/memory/memory.c
 		i686-elf-gcc $(INCLUDES) $(FLAGS) -c ./src/memory/memory.c \
 		-o ./build/memory/memory.o
+
+./build/memory/heap/heap.o: ./src/memory/heap/heap.c
+		i686-elf-gcc $(INCLUDES) $(FLAGS) -c ./src/memory/heap/heap.c \
+		-o ./build/memory/heap/heap.o
+
+./build/memory/heap/kheap.o: ./src/memory/heap/kheap.c
+		i686-elf-gcc $(INCLUDES) $(FLAGS) -c ./src/memory/heap/kheap.c \
+		-o ./build/memory/heap/kheap.o
 
 ./build/io/io.asm.o: ./src/io/io.asm
 	nasm -f elf -g ./src/io/io.asm -o ./build/io/io.asm.o

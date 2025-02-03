@@ -40,7 +40,7 @@ bool paging_is_aligned(void *addr)
 {
     return ((uint32_t)addr % PAGING_PAGE_SIZE) == 0;
 }
-int paging_get_indexes(void * virtual_address, uint32_t * directory_index_out, \
+int paging_get_indexes(void *virtual_address, uint32_t *directory_index_out, \
         uint32_t *table_index_out)
 {
     int res = 0;
@@ -50,7 +50,7 @@ int paging_get_indexes(void * virtual_address, uint32_t * directory_index_out, \
 
     uint32_t entries = (PAGING_TOTAL_ENTRIES_PER_TABLE * PAGING_PAGE_SIZE);
     *directory_index_out = ((uint32_t)virtual_address / entries);
-    *table_index_out = ((uint32_t) virtual_address % entries);
+    *table_index_out = ((uint32_t) virtual_address % entries / PAGING_PAGE_SIZE);
 
     return res;
 }

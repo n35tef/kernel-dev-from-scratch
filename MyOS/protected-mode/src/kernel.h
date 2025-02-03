@@ -4,6 +4,8 @@
 #define VGA_WIDTH 80
 #define VGA_HEIGHT 20
 
+#define MYOS_MAX_PATH 100
+
 #define WHITE 15
 #define CYAN 3
 

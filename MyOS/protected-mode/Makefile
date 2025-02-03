@@ -1,9 +1,10 @@
 FILES := ./build/kernel.asm.o ./build/kernel.o ./build/idt/idt.asm.o \
 		./build/idt/idt.o ./build/memory/memory.o ./build/io/io.asm.o \
 		./build/memory/heap/heap.o ./build/memory/heap/kheap.o \
-		./build/memory/paging/paging.o ./build/memory/paging/paging.asm.o
+		./build/memory/paging/paging.o ./build/memory/paging/paging.asm.o \
+		./build/disk/disk.o ./build/string/string.o ./build/fs/pparser.o
 INCLUDES := -I./src -I./src/idt -I./src/memory -I./src/io -I./src/memory/heap \
-		-I./src/memory/paging
+		-I./src/memory/paging -I./src/disk -I./src/string -I./src/fs
 FLAGS := -ggdb3 -ffreestanding -falign-jumps -falign-functions -falign-labels \
 				-falign-loops -fstrength-reduce -fomit-frame-pointer \
 				-finline-functions -Wno-unused-function -fno-builtin \
@@ -57,6 +58,18 @@ all: ./bin/boot.bin ./bin/kernel.bin
 
 ./build/io/io.asm.o: ./src/io/io.asm
 	nasm -f elf -g ./src/io/io.asm -o ./build/io/io.asm.o
+
+./build/disk/disk.o: ./src/disk/disk.c
+		i686-elf-gcc $(INCLUDES) $(FLAGS) -c ./src/disk/disk.c \
+		-o ./build/disk/disk.o
+
+./build/string/string.o: ./src/string/string.c
+		i686-elf-gcc $(INCLUDES) $(FLAGS) -c ./src/string/string.c \
+		-o ./build/string/string.o
+
+./build/fs/pparser.o: ./src/fs/pparser.c
+		i686-elf-gcc $(INCLUDES) $(FLAGS) -c ./src/fs/pparser.c \
+		-o ./build/fs/pparser.o
 
 clean:
 	rm -rf ./bin/*.bin

@@ -3,8 +3,11 @@
 #include "kernel.h"
 #include "kheap.h"
 #include "idt.h"
+#include "string.h"
 #include "io.h"
 #include "paging.h"
+#include "disk.h"
+#include "pparser.h"
 
 uint16_t *video_mem = 0;
 int terminal_row = 0;
@@ -12,15 +15,6 @@ int terminal_col = 0;
 
 extern void enable_interrupts();
 extern void disable_interrupts();
-
-size_t strlen(const char * str)
-{
-  size_t len = 0;
-  while (str[len]) {
-    ++len;
-  }
-  return len;
-}
 
 uint16_t terminal_make_char(char c, char colour)
 {
@@ -86,7 +80,7 @@ void kernel_main()
   kprint("Hello worlds!\nThis is newline");
   
   kheap_init();
-  
+  disk_search_and_init();
   idt_init();
 
   kernel_chunk = \
@@ -94,20 +88,28 @@ void kernel_main()
   
   paging_switch(paging_4gb_chunk_get_directory(kernel_chunk));
 
-  char *ptr = kzalloc(4096);
-  paging_set(paging_4gb_chunk_get_directory(kernel_chunk), \
+  // char *ptr = kzalloc(4096);
+  /* paging_set(paging_4gb_chunk_get_directory(kernel_chunk), \
       (void *)0x1000, (uint32_t)ptr | PAGING_ACCESS_FROM_ALL | \
-      PAGING_IS_PRESENT | PAGING_IS_WRITABLE);
+      PAGING_IS_PRESENT | PAGING_IS_WRITABLE); */
 
   enable_paging();
 
-  char *ptr2 = (char *)0x1000;
-  ptr2[0] = 'A';
-  ptr2[1] = 'B';
-  kprint(ptr2);
-  kprint(ptr);
+  // char *ptr2 = (char *)0x1000;
+  // ptr2[0] = 'A';
+  // ptr2[1] = 'B';
+  // kprint(ptr2);
+  // kprint(ptr);
+
+  // char buf[512];
+  // disk_read_sector(0, 1, buf);
+
+  // disk_read_block(disk_get(0), 20, 4, &buf);
 
   enable_interrupts();
+
+  struct path_root* rp = pathparser_parse("0:/bin/shell.exe", NULL);
+  if (rp) { }
 
   // void *ptr = kmalloc(50);
   // void *ptr2 = kmalloc(5000);

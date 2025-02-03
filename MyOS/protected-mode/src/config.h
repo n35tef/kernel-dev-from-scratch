@@ -11,4 +11,6 @@
 #define MYOS_HEAP_ADDRESS         0x01000000
 #define MYOS_HEAP_TABLE_ADDRESS   0x00007e00
 
+#define MYOS_SECTOR_SIZE 512
+
 #endif

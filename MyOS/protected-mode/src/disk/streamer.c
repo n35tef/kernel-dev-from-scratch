@@ -1,0 +1,74 @@
+#include "streamer.h"
+#include "kheap.h"
+#include "config.h"
+#include "status.h"
+
+struct disk_stream *diskstreamer_new(int disk_id)
+{
+    struct disk *disk = disk_get(disk_id);
+    if (!disk)
+        return NULL;
+
+    struct disk_stream *streamer = kzalloc(sizeof(struct disk_stream));
+    streamer->pos = 0;
+    streamer->disk = disk;
+    return streamer;
+}
+
+int diskstreamer_seek(struct disk_stream *stream, int pos)
+{
+    stream->pos = pos;
+    return 0;
+}
+
+int diskstreamer_read(struct disk_stream *stream, void *out, int total)
+{
+    int tmp_total = total;
+    int res = 0;
+    do {
+        int sector = stream->pos / MYOS_SECTOR_SIZE;
+        int offset = stream->pos % MYOS_SECTOR_SIZE;
+        char buf[MYOS_SECTOR_SIZE];
+
+        res = disk_read_block(stream->disk, sector, 1, buf);
+        if (res < 0)
+            return -EINVARG;
+        int total_to_read = tmp_total > MYOS_SECTOR_SIZE ? MYOS_SECTOR_SIZE : tmp_total;
+        for (int i = 0; i < total_to_read; i++) {
+            *(char *)out++ = buf[offset+i];
+        }
+
+        // Ajdust the stream
+        stream->pos += total_to_read;
+        tmp_total -= MYOS_SECTOR_SIZE;
+    } while (tmp_total > MYOS_SECTOR_SIZE);
+
+    return res;
+}
+
+int diskstreamer_recursive_read(struct disk_stream *stream, void *out, int total)
+{
+    int sector = stream->pos / MYOS_SECTOR_SIZE;
+    int offset = stream->pos % MYOS_SECTOR_SIZE;
+    char buf[MYOS_SECTOR_SIZE];
+
+    int res = disk_read_block(stream->disk, sector, 1, buf);
+    if (res < 0)
+        return -EINVARG;
+    int total_to_read = total > MYOS_SECTOR_SIZE ? MYOS_SECTOR_SIZE : total;
+    for (int i = 0; i < total_to_read; i++) {
+        *(char *)out++ = buf[offset+i];
+    }
+
+    // Ajdust the stream
+    stream->pos += total_to_read;
+    if (total > MYOS_SECTOR_SIZE)
+        res = diskstreamer_recursive_read(stream, out, total-MYOS_SECTOR_SIZE);
+
+    return res;
+}
+
+void diskstreamer_close(struct disk_stream *stream)
+{
+    kfree(stream);
+}

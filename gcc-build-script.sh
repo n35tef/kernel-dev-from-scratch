@@ -10,6 +10,7 @@ which -- $TARGET-as || echo $TARGET-as is not in the PATH
 mkdir build-gcc
 cd build-gcc
 ../gcc-10.2.0/configure --target=$TARGET --prefix="$PREFIX" --disable-nls --enable-languages=c,c++ --without-headers --disable-hosted-libstdcxx
+make clean
 make -j3 all-gcc
 make -j3 all-target-libgcc
 make -j3 all-target-libstdc++-v3

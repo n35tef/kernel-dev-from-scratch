@@ -37,6 +37,7 @@ int disk_read_sector(int lba, int total, void *buf)
 void disk_search_and_init()
 {
     memset(&disk, 0, sizeof(disk));
+    disk.id = 0;
     disk.type = MYOS_DISK_TYPE_REAL;
     disk.sector_size = MYOS_SECTOR_SIZE;
     disk.filesystem = fs_resolve(&disk);

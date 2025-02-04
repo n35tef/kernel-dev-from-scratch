@@ -1,15 +1,17 @@
 #ifndef DISK_H
 #define DISK_H
 
-typedef unsigned int disk_type_t;
+#include "file.h"
 
+typedef unsigned int disk_type_t;
 
 // represents a real physical hard disk
 #define MYOS_DISK_TYPE_REAL 0
 
 struct disk {
-    disk_type_t type;
-    int sector_size;
+    disk_type_t         type;
+    int                 sector_size;
+    struct filesystem * filesystem;
 };
 
 void disk_search_and_init();

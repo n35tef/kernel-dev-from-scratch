@@ -3,7 +3,7 @@ FILES := ./build/kernel.asm.o ./build/kernel.o ./build/idt/idt.asm.o \
 		./build/memory/heap/heap.o ./build/memory/heap/kheap.o \
 		./build/memory/paging/paging.o ./build/memory/paging/paging.asm.o \
 		./build/disk/disk.o ./build/string/string.o ./build/fs/pparser.o \
-		./build/disk/streamer.o
+		./build/disk/streamer.o ./build/fs/file.o
 INCLUDES := -I./src -I./src/idt -I./src/memory -I./src/io -I./src/memory/heap \
 		-I./src/memory/paging -I./src/disk -I./src/string -I./src/fs
 FLAGS := -ggdb3 -ffreestanding -falign-jumps -falign-functions -falign-labels \
@@ -16,7 +16,11 @@ all: ./bin/boot.bin ./bin/kernel.bin
 	rm -rf .bin/os.bin
 	dd if=./bin/boot.bin >> ./bin/os.bin
 	dd if=./bin/kernel.bin >> ./bin/os.bin
-	dd if=/dev/zero bs=512 count=100 >> ./bin/os.bin
+	dd if=/dev/zero bs=1048576 count=16 >> ./bin/os.bin
+	sudo mount -t vfat ./bin/os.bin /mnt/d/
+	# copy a file over
+	sudo cp ./helou.txt /mnt/d
+	sudo umount /mnt/d
 
 ./bin/kernel.bin: $(FILES)
 	i686-elf-ld -g -relocatable $(FILES) -o ./build/kernelfull.o
@@ -75,6 +79,10 @@ all: ./bin/boot.bin ./bin/kernel.bin
 ./build/fs/pparser.o: ./src/fs/pparser.c
 		i686-elf-gcc $(INCLUDES) $(FLAGS) -c ./src/fs/pparser.c \
 		-o ./build/fs/pparser.o
+
+./build/fs/file.o: ./src/fs/file.c
+		i686-elf-gcc $(INCLUDES) $(FLAGS) -c ./src/fs/file.c \
+		-o ./build/fs/file.o
 
 clean:
 	rm -rf ./bin/*.bin

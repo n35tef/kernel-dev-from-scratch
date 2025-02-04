@@ -1,0 +1,54 @@
+#ifndef FILE_H
+#define FILE_H
+
+#include "pparser.h"
+
+typedef enum {
+    SEEK_SET = 0,
+    SEEK_CUR,
+    SEEK_END
+} fseek_mode_t;
+
+typedef enum {
+    FILE_MODE_READ = 0,
+    FILE_MODE_WRITE,
+    FILE_MODE_APPEND,
+    FILE_MODE_INVALID
+} file_mode_t;
+
+
+struct disk;
+typedef void*(*fs_open_function_p)(struct disk *disk, struct path_part *path, \
+            file_mode_t mode);
+typedef int (*fs_resolve_function_p)(struct disk *disk);
+
+struct filesystem
+{
+    // filesystem should return zero from resolve if the provided disk is using its
+    // filesystem
+    fs_resolve_function_p resolve;
+    fs_open_function_p open;
+
+    char name[20];
+};
+
+struct file_descriptor
+{
+    // the descriptor index
+    int index;
+    struct filesystem * filesystem;
+
+    // private data for internal file descriptor
+    void *private;
+
+    // the disk that the file descriptor should be use on
+    struct disk *disk;
+};
+
+void fs_init();
+int fopen(const char *filename, const char* mode);
+void fs_insert_filesystem(struct filesystem* filesystem);
+struct filesystem *fs_resolve(struct disk *disk);
+
+
+#endif

@@ -5,6 +5,8 @@
 #include "kheap.h"
 #include "kernel.h"
 #include "fat16.h"
+#include "disk.h"
+#include "string.h"
 
 struct filesystem *filesystems[MYOS_MAX_FILESYSTEMS];
 struct file_descriptor *file_descriptors[MYOS_MAX_FILE_DESCRIPTORS];
@@ -90,7 +92,46 @@ struct filesystem *fs_resolve(struct disk *disk)
     return fs;
 }
 
-int fopen(const char *filename, const char* mode)
+file_mode_t file_get_mode_by_string(const char *str)
 {
-    return -EIO;
+    file_mode_t mode = FILE_MODE_INVALID;
+    if (strncmp(str, "r", 1) == 0)
+        mode = FILE_MODE_READ;
+    else if (strncmp(str, "w", 1) == 0)
+        mode = FILE_MODE_WRITE;
+    else if (strncmp(str, "a", 1) == 0)
+        mode = FILE_MODE_APPEND;
+
+    return mode;
+}
+int fopen(const char *filename, const char *mode_str)
+{
+    struct path_root *root_path = pathparser_parse(filename, NULL);
+    if (!root_path || !root_path->first)
+        return 0;
+
+    struct disk *disk = disk_get(root_path->drive_no);
+    if (!disk)
+        return 0;
+
+    if (!disk->filesystem)
+        return 0;
+
+    file_mode_t mode = file_get_mode_by_string(mode_str);
+    if (mode == FILE_MODE_INVALID)
+        return 0;
+
+    void *descriptor_private_data = disk->filesystem->open(disk, root_path->first, mode);
+    if (IS_ERR(descriptor_private_data))
+        return 0;
+    
+    struct file_descriptor *desc = 0;
+    if (file_new_descriptor(&desc) < 0)
+        return 0;
+
+    desc->filesystem = disk->filesystem;
+    desc->private = descriptor_private_data;
+    desc->disk = disk;
+
+    return desc->index;
 }

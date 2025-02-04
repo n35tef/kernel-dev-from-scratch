@@ -3,9 +3,10 @@ FILES := ./build/kernel.asm.o ./build/kernel.o ./build/idt/idt.asm.o \
 		./build/memory/heap/heap.o ./build/memory/heap/kheap.o \
 		./build/memory/paging/paging.o ./build/memory/paging/paging.asm.o \
 		./build/disk/disk.o ./build/string/string.o ./build/fs/pparser.o \
-		./build/disk/streamer.o ./build/fs/file.o
+		./build/disk/streamer.o ./build/fs/file.o ./build/fs/fat/fat16.o
 INCLUDES := -I./src -I./src/idt -I./src/memory -I./src/io -I./src/memory/heap \
-		-I./src/memory/paging -I./src/disk -I./src/string -I./src/fs
+		-I./src/memory/paging -I./src/disk -I./src/string -I./src/fs \
+		-I./src/fs/fat
 FLAGS := -ggdb3 -ffreestanding -falign-jumps -falign-functions -falign-labels \
 				-falign-loops -fstrength-reduce -fomit-frame-pointer \
 				-finline-functions -Wno-unused-function -fno-builtin \
@@ -83,6 +84,10 @@ all: ./bin/boot.bin ./bin/kernel.bin
 ./build/fs/file.o: ./src/fs/file.c
 		i686-elf-gcc $(INCLUDES) $(FLAGS) -c ./src/fs/file.c \
 		-o ./build/fs/file.o
+
+./build/fs/fat/fat16.o: ./src/fs/fat/fat16.c
+		i686-elf-gcc $(INCLUDES) $(FLAGS) -c ./src/fs/fat/fat16.c \
+		-o ./build/fs/fat/fat16.o
 
 clean:
 	rm -rf ./bin/*.bin

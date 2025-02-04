@@ -9,6 +9,8 @@
 #include "disk.h"
 #include "pparser.h"
 #include "streamer.h"
+#include "file.h"
+
 
 uint16_t *video_mem = 0;
 int terminal_row = 0;
@@ -81,6 +83,10 @@ void kernel_main()
   kprint("Hello worlds!\nThis is newline");
   
   kheap_init();
+
+  // initialize filesystems
+  fs_init();
+
   disk_search_and_init();
   idt_init();
 

@@ -28,3 +28,12 @@ int to_int_digit(char c)
 {
     return c - '0';
 }
+
+void strcpy(char *dest, const char *src)
+{
+    while (*src != 0) {
+      *dest++ = *src++;
+    }
+    
+    *dest = 0;
+}

@@ -41,7 +41,7 @@ struct file_descriptor
     // private data for internal file descriptor
     void *private;
 
-    // the disk that the file descriptor should be use on
+    // the disk that the file descriptor should be used on
     struct disk *disk;
 };
 

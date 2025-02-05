@@ -127,6 +127,7 @@ void kernel_main()
   if (fd) {
     kprint("file opened\n");
     char buf[16];
+    fseek(fd, 2, SEEK_SET);
     fread(buf, 13, 1, fd);
     kprint(buf);
   }

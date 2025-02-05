@@ -24,6 +24,7 @@ typedef void*(*fs_open_function_p)(struct disk *disk, struct path_part *path, \
 typedef int (*fs_resolve_function_p)(struct disk *disk);
 typedef int (*fs_read_function_p)(struct disk *disk, void *private, uint32_t size, \
         uint32_t nmemb, char *out);
+typedef int (*fs_seek_function_p)(void *private, uint32_t offset, fseek_mode_t seek_mode);
 
 struct filesystem
 {
@@ -32,6 +33,7 @@ struct filesystem
     fs_resolve_function_p resolve;
     fs_open_function_p open;
     fs_read_function_p read;
+    fs_seek_function_p seek;
 
     char name[20];
 };
@@ -52,6 +54,7 @@ struct file_descriptor
 void fs_init();
 int fopen(const char *filename, const char* mode_str);
 int fread(void *ptr, uint32_t size, uint32_t nmemb, int fd);
+int fseek(int fd, int offset, fseek_mode_t whence);
 void fs_insert_filesystem(struct filesystem* filesystem);
 struct filesystem *fs_resolve(struct disk *disk);
 

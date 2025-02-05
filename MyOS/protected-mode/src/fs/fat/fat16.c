@@ -120,12 +120,14 @@ int fat16_resolve(struct disk *disk);
 void *fat16_open(struct disk *disk, struct path_part *path, file_mode_t mode);
 int fat16_read(struct disk *disk, void *descriptor, uint32_t size, uint32_t nmemb, \
         char *out_ptr);
+int fat16_seek(void *private, uint32_t offset, fseek_mode_t seek_mode);
 
 struct filesystem fat16_fs = 
 {
     .open = fat16_open,
     .resolve = fat16_resolve,
-    .read = fat16_read
+    .read = fat16_read,
+    .seek = fat16_seek
 };
 
 struct filesystem *fat16_init()
@@ -554,5 +556,30 @@ int fat16_read(struct disk *disk, void *descriptor, uint32_t size, uint32_t nmem
     }
     res = nmemb;
 
+    return res;
+}
+
+int fat16_seek(void *private, uint32_t offset, fseek_mode_t seek_mode)
+{
+    int res = 0;
+    struct fat_file_descriptor *desc = private;
+    struct fat_item *desc_item = desc->item;
+    if(desc_item->type != FAT_ITEM_TYPE_FILE)
+        return -EINVARG;
+    struct fat_directory_item *ritem = desc_item->item;
+    if (offset >= ritem->filesize)
+        return -EIO;
+    switch(seek_mode) {
+        case SEEK_SET:
+            desc->pos = offset;
+            break;
+        case SEEK_END:
+            return -ENOTIMP;
+        case SEEK_CUR:
+            desc->pos += offset;
+            break;
+        default:
+            return -EINVARG;
+    }
     return res;
 }

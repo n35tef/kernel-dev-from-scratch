@@ -17,6 +17,15 @@ typedef enum {
     FILE_MODE_INVALID
 } file_mode_t;
 
+typedef enum {
+    FILE_STAT_READ_ONLY = 0x01,
+} file_stat_flags_t;
+
+struct file_stat
+{
+    file_stat_flags_t flags;
+    uint32_t filesize;
+};
 
 struct disk;
 typedef void*(*fs_open_function_p)(struct disk *disk, struct path_part *path, \
@@ -25,6 +34,7 @@ typedef int (*fs_resolve_function_p)(struct disk *disk);
 typedef int (*fs_read_function_p)(struct disk *disk, void *private, uint32_t size, \
         uint32_t nmemb, char *out);
 typedef int (*fs_seek_function_p)(void *private, uint32_t offset, fseek_mode_t seek_mode);
+typedef int (*fs_stat_function_p)(struct disk *disk, void *private, struct file_stat *stat);
 
 struct filesystem
 {
@@ -34,6 +44,7 @@ struct filesystem
     fs_open_function_p open;
     fs_read_function_p read;
     fs_seek_function_p seek;
+    fs_stat_function_p stat;
 
     char name[20];
 };
@@ -55,6 +66,7 @@ void fs_init();
 int fopen(const char *filename, const char* mode_str);
 int fread(void *ptr, uint32_t size, uint32_t nmemb, int fd);
 int fseek(int fd, int offset, fseek_mode_t whence);
+int fstat(int fd, struct file_stat *stat);
 void fs_insert_filesystem(struct filesystem* filesystem);
 struct filesystem *fs_resolve(struct disk *disk);
 

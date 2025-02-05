@@ -125,11 +125,13 @@ void kernel_main()
   // diskstreamer_read(stream, &c, 1);
   int fd = fopen("0:/helou.txt", "r");
   if (fd) {
-    kprint("file opened\n");
-    char buf[16];
-    fseek(fd, 2, SEEK_SET);
-    fread(buf, 13, 1, fd);
-    kprint(buf);
+    // kprint("file opened\n");
+    // char buf[16];
+    // fseek(fd, 2, SEEK_SET);
+    // fread(buf, 13, 1, fd);
+    // kprint(buf);
+    struct file_stat s;
+    fstat(fd, &s);
   }
   while (1) ;
   // void *ptr = kmalloc(50);

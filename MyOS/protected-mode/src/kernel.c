@@ -124,8 +124,12 @@ void kernel_main()
   // diskstreamer_recursive_read(stream, &c, 1);
   // diskstreamer_read(stream, &c, 1);
   int fd = fopen("0:/helou.txt", "r");
-  if (fd)
+  if (fd) {
     kprint("file opened\n");
+    char buf[16];
+    fread(buf, 13, 1, fd);
+    kprint(buf);
+  }
   while (1) ;
   // void *ptr = kmalloc(50);
   // void *ptr2 = kmalloc(5000);

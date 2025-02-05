@@ -2,6 +2,7 @@
 #define FILE_H
 
 #include "pparser.h"
+#include <stdint.h>
 
 typedef enum {
     SEEK_SET = 0,
@@ -21,6 +22,8 @@ struct disk;
 typedef void*(*fs_open_function_p)(struct disk *disk, struct path_part *path, \
             file_mode_t mode);
 typedef int (*fs_resolve_function_p)(struct disk *disk);
+typedef int (*fs_read_function_p)(struct disk *disk, void *private, uint32_t size, \
+        uint32_t nmemb, char *out);
 
 struct filesystem
 {
@@ -28,6 +31,7 @@ struct filesystem
     // filesystem
     fs_resolve_function_p resolve;
     fs_open_function_p open;
+    fs_read_function_p read;
 
     char name[20];
 };
@@ -47,6 +51,7 @@ struct file_descriptor
 
 void fs_init();
 int fopen(const char *filename, const char* mode_str);
+int fread(void *ptr, uint32_t size, uint32_t nmemb, int fd);
 void fs_insert_filesystem(struct filesystem* filesystem);
 struct filesystem *fs_resolve(struct disk *disk);
 

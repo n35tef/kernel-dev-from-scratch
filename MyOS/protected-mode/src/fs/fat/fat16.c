@@ -118,11 +118,14 @@ struct fat_private
 
 int fat16_resolve(struct disk *disk);
 void *fat16_open(struct disk *disk, struct path_part *path, file_mode_t mode);
+int fat16_read(struct disk *disk, void *descriptor, uint32_t size, uint32_t nmemb, \
+        char *out_ptr);
 
 struct filesystem fat16_fs = 
 {
     .open = fat16_open,
-    .resolve = fat16_resolve
+    .resolve = fat16_resolve,
+    .read = fat16_read
 };
 
 struct filesystem *fat16_init()
@@ -263,7 +266,8 @@ void fat16_ws_ends_string(char **out, const char *in, size_t size)
     **out = 0x00;
 }
 
-void fat16_get_full_relative_filename(struct fat_directory_item *item, char *out, int max_len)
+void fat16_get_full_relative_filename(struct fat_directory_item *item, char *out, \
+        int max_len)
 {
     memset(out, 0, max_len);
     char *out_tmp = out;
@@ -362,14 +366,14 @@ err:
     return res;
 }
 
-static int fat16_read_internal_from_stream(struct disk *disk, struct disk_stream *stream, \
-        int cluster, int offset, int total, void *out)
+static int fat16_read_internal_from_stream(struct disk *disk, \
+        struct disk_stream *stream, int cluster, int offset, int total, void *out)
 {
     int res = 0;
     do {
         struct fat_private *private = disk->fs_private;
-        int size_of_cluster_bytes = private->header.primary_header.sectors_per_cluster * \
-                disk->sector_size;
+        int size_of_cluster_bytes = \
+                private->header.primary_header.sectors_per_cluster * disk->sector_size;
         int cluster_to_use = fat16_get_cluster_for_offset(disk, cluster, offset);
         if (cluster_to_use < 0) {
             res = cluster_to_use;
@@ -377,7 +381,7 @@ static int fat16_read_internal_from_stream(struct disk *disk, struct disk_stream
         }
         int offset_from_cluster = offset % size_of_cluster_bytes;
         int starting_sector = fat16_cluster_to_sector(private, cluster_to_use);
-        int starting_pos = (starting_sector * disk->sector_size) * offset_from_cluster;
+        int starting_pos = (starting_sector * disk->sector_size) + offset_from_cluster;
         int total_to_read = total > size_of_cluster_bytes ? size_of_cluster_bytes : total;
         res = diskstreamer_seek(stream, starting_pos);
         if (res != MYOS_ALL_OK)
@@ -469,13 +473,14 @@ struct fat_item *fat16_new_fat_item_for_directory_item(struct disk *disk, \
     return f_item;
 }
 
-struct fat_item *fat16_find_item_in_directory(struct disk *disk, struct fat_directory *directory, \
-        const char *name)
+struct fat_item *fat16_find_item_in_directory(struct disk *disk, \
+        struct fat_directory *directory, const char *name)
 {
      struct fat_item *f_item = 0;
      char tmp_filename[MYOS_MAX_PATH];
      for (int i = 0; i < directory->total; i++) {
-        fat16_get_full_relative_filename(&directory->item[i], tmp_filename, sizeof(tmp_filename));
+        fat16_get_full_relative_filename(&directory->item[i], tmp_filename, \
+                sizeof(tmp_filename));
         if (istrncmp(tmp_filename, name, sizeof(tmp_filename)) == 0) {
             f_item = fat16_new_fat_item_for_directory_item(disk, &directory->item[i]);
             break;
@@ -489,8 +494,8 @@ struct fat_item *fat16_get_directory_entry(struct disk *disk, struct path_part *
 {
     struct fat_private *fat_private = disk->fs_private;
     struct fat_item *current_item = 0;
-    struct fat_item *root_item = fat16_find_item_in_directory(disk, &fat_private->root_directory,\
-            path->part);
+    struct fat_item *root_item = fat16_find_item_in_directory(disk, \
+            &fat_private->root_directory, path->part);
     if (!root_item)
         goto err;
     struct path_part *next_part = path->next;
@@ -517,7 +522,7 @@ void *fat16_open(struct disk *disk, struct path_part *path, file_mode_t mode)
 
     struct fat_file_descriptor *descriptor = \
             kzalloc(sizeof(struct fat_file_descriptor));
-
+ 
     if (!descriptor)
         return NULL;
 
@@ -530,4 +535,24 @@ void *fat16_open(struct disk *disk, struct path_part *path, file_mode_t mode)
     descriptor->pos = 0;
 
     return descriptor;
+}
+
+int fat16_read(struct disk *disk, void *descriptor, uint32_t size, uint32_t nmemb, \
+        char *out_ptr)
+{
+    int res = 0;
+    struct fat_file_descriptor *fat_desc = descriptor;
+    struct fat_directory_item *item = fat_desc->item->item;
+    int offset = fat_desc->pos;
+    for (uint32_t i=0; i< nmemb; i++) {
+        res = fat16_read_internal(disk, fat16_get_first_cluster(item), offset, \
+                size, out_ptr);
+        if (res < 0)
+            return res;
+        out_ptr += size;
+        offset += size;
+    }
+    res = nmemb;
+
+    return res;
 }

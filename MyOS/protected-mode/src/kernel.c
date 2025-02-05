@@ -132,6 +132,8 @@ void kernel_main()
     // kprint(buf);
     struct file_stat s;
     fstat(fd, &s);
+    fclose(fd);
+    kprint("testing");
   }
   while (1) ;
   // void *ptr = kmalloc(50);

@@ -51,6 +51,12 @@ void fs_init()
     fs_load();
 }
 
+static void file_free_descriptor(struct file_descriptor *desc)
+{
+    file_descriptors[desc->index-1] = 0;
+    kfree(desc);
+}
+
 static int file_new_descriptor(struct file_descriptor **desc_out)
 {
     int res = -ENOMEM;
@@ -169,5 +175,17 @@ int fstat(int fd, struct file_stat *stat)
     if (!desc)
         return -EIO;
     res = desc->filesystem->stat(desc->disk, desc->private, stat);
+    return res;
+}
+
+int fclose(int fd)
+{
+    int res = 0;
+    struct file_descriptor *desc = file_get_descriptor(fd);
+    if (!desc)
+        return -EIO;
+    res = desc->filesystem->close(desc->private);
+    if (res == MYOS_ALL_OK)
+        file_free_descriptor(desc);
     return res;
 }

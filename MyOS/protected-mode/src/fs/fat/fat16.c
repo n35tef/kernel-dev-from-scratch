@@ -122,6 +122,7 @@ int fat16_read(struct disk *disk, void *descriptor, uint32_t size, uint32_t nmem
         char *out_ptr);
 int fat16_seek(void *private, uint32_t offset, fseek_mode_t seek_mode);
 int fat16_stat(struct disk *disk, void *private, struct file_stat *stat);
+int fat16_close(void *private);
 
 struct filesystem fat16_fs = 
 {
@@ -129,7 +130,8 @@ struct filesystem fat16_fs =
     .resolve = fat16_resolve,
     .read = fat16_read,
     .seek = fat16_seek,
-    .stat = fat16_stat
+    .stat = fat16_stat,
+    .close = fat16_close
 };
 
 struct filesystem *fat16_init()
@@ -599,4 +601,16 @@ int fat16_stat(struct disk *disk, void *private, struct file_stat *stat)
     if (ritem->attribute & FAT_FILE_READ_ONLY)
         stat->flags |= FILE_STAT_READ_ONLY;
     return res;
+}
+
+static void fat16_free_file_descriptor(struct fat_file_descriptor *desc)
+{
+    fat16_fat_item_free(desc->item);
+    kfree(desc);
+}
+
+int fat16_close(void *private)
+{
+    fat16_free_file_descriptor((struct fat_file_descriptor *)private);
+    return 0;
 }

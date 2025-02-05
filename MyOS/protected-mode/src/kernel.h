@@ -10,9 +10,5 @@
 void kernel_main();
 void kprint(const char *str);
 
-#define ERROR(value) (void*)(value)
-#define ERROR_I(value) (int)(value)
-#define IS_ERR(value) (ERROR_I(value) < 0)
-
 #endif
 

@@ -122,7 +122,7 @@ int fopen(const char *filename, const char *mode_str)
         return 0;
 
     void *descriptor_private_data = disk->filesystem->open(disk, root_path->first, mode);
-    if (IS_ERR(descriptor_private_data))
+    if (!descriptor_private_data)
         return 0;
     
     struct file_descriptor *desc = 0;

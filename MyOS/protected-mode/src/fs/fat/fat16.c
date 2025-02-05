@@ -73,6 +73,7 @@ struct fat_directory_item
     uint16_t last_accessed;
     uint16_t high_16_bits_first_cluster;
     uint16_t last_mod_time;
+    uint16_t last_mod_date;
     uint16_t low_16_bits_first_cluster;
     uint32_t filesize;
 } __attribute__((packed));
@@ -243,24 +244,34 @@ err:
     return 0;
 }
 
-void fat16_ws_ends_string(char **out, const char *in)
+void fat16_ws_ends_string(char **out, const char *in, size_t size)
 {
-    while (*in != 0x00 && *in != 0x20) {
-        **out++ = *in++;
+    int i = 0;
+    while (*in != 0x00 && *in != 0x20)
+    {
+        **out = *in;
+        *out += 1;
+        in += 1;
+        // We cant process anymore since we have exceeded the input buffer size
+        if (i >= size-1)
+        {
+            break;
+        }
+        i++;
     }
-    if (*in == 0x20)
-        **out = 0x00;
+
+    **out = 0x00;
 }
 
 void fat16_get_full_relative_filename(struct fat_directory_item *item, char *out, int max_len)
 {
     memset(out, 0, max_len);
     char *out_tmp = out;
-    fat16_ws_ends_string(&out_tmp, (const char *) item->filename);
+    fat16_ws_ends_string(&out_tmp, (const char *)item->filename, sizeof(item->filename));
     if (item->ext[0] != 0 && item->ext[0] != 0x20)
     {
         *out_tmp++ = '.';
-        fat16_ws_ends_string(&out_tmp, (const char*)item->ext);
+        fat16_ws_ends_string(&out_tmp, (const char*)item->ext, sizeof(item->ext));
     }
 }
 
@@ -502,17 +513,19 @@ err:
 void *fat16_open(struct disk *disk, struct path_part *path, file_mode_t mode)
 {
     if (mode != FILE_MODE_READ)
-        return 0;
+        return NULL;
 
     struct fat_file_descriptor *descriptor = \
             kzalloc(sizeof(struct fat_file_descriptor));
 
     if (!descriptor)
-        return 0;
+        return NULL;
 
     descriptor->item = fat16_get_directory_entry(disk, path);
-    if (!descriptor->item)
-        return 0;
+    if (!descriptor->item) {
+        kfree(descriptor);
+        return NULL;
+    }
     
     descriptor->pos = 0;
 

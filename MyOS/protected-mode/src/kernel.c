@@ -118,11 +118,14 @@ void kernel_main()
   // struct path_root* rp = pathparser_parse("0:/bin/shell.exe", NULL);
   // if (rp) { }
 
-  struct disk_stream *stream = diskstreamer_new(0);
-  diskstreamer_seek(stream, 0x201);
-  unsigned char c = 0;
+  // struct disk_stream *stream = diskstreamer_new(0);
+  // diskstreamer_seek(stream, 0x201);
+  // unsigned char c = 0;
   // diskstreamer_recursive_read(stream, &c, 1);
-  diskstreamer_read(stream, &c, 1);
+  // diskstreamer_read(stream, &c, 1);
+  int fd = fopen("0:/helou.txt", "r");
+  if (fd)
+    kprint("file opened\n");
   while (1) ;
   // void *ptr = kmalloc(50);
   // void *ptr2 = kmalloc(5000);

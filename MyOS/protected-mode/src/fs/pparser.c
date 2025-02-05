@@ -4,6 +4,7 @@
 #include "kheap.h"
 #include "memory.h"
 #include "status.h"
+#include "config.h"
 
 static int pathparser_path_valid_format(const char *filename)
 {

@@ -7,4 +7,5 @@
 #define ENOMEM      3
 #define EBADPATH    4
 #define EFSSIG      5
+#define ERDONLY     6
 #endif

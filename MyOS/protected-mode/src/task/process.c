@@ -1,0 +1,166 @@
+#include "process.h"
+#include "config.h"
+#include "memory.h"
+#include "status.h"
+#include "task.h"
+#include "kheap.h"
+#include "file.h"
+#include "paging.h"
+#include "string.h"
+
+struct process *current_process = 0;
+
+static struct process *processes[MYOS_MAX_PROCESSES] = {};
+
+static void process_init(struct process *process)
+{
+    memset(process, 0, sizeof(struct process));
+}
+
+struct process *process_get_current()
+{
+    return current_process;
+}
+
+struct process *process_get(int index)
+{
+    if (index < 0 || index >= MYOS_MAX_PROCESSES)
+        return NULL;
+    return processes[index];
+}
+
+static int process_load_binary(const char *filename, struct process *process)
+{
+    int res = 0;
+
+    int fd = fopen(filename, "r");
+    if (!fd) {
+        res = -EIO;
+        goto err;
+    }
+
+    struct file_stat stat;
+    res = fstat(fd, &stat);
+    if (res != MYOS_ALL_OK) {
+        res = -EIO;
+        goto err;
+    }
+
+    void *program_data_ptr = kzalloc(stat.filesize);
+    if (!program_data_ptr) {
+        res = -ENOMEM;
+        goto err;
+    }
+
+    if (fread(program_data_ptr, stat.filesize, 1, fd) != 1) {
+        kfree(program_data_ptr);
+        res = -EIO;
+        goto err;
+    }
+
+    process->ptr = program_data_ptr;
+    process->size = stat.filesize;
+    
+err:
+    fclose(fd);
+    return res;
+}
+
+static int process_load_data(const char *filename, struct process *process)
+{
+    int res = 0;
+    res = process_load_binary(filename, process);
+    return res;
+}
+
+int process_map_binary(struct process *process)
+{
+    int res = 0;
+    uint32_t *de = process->task->page_directory->directory_entry;
+    paging_map_to(de, (void *)MYOS_PGM_VIRT_ADDR, process->ptr, \
+            paging_align_address(process->ptr + process->size), \
+            PAGING_IS_PRESENT | PAGING_ACCESS_FROM_ALL | PAGING_IS_WRITABLE);
+
+    return res;
+}
+
+// process must be loaded before call to this function
+int process_map_memory(struct process *process)
+{
+    return process_map_binary(process);
+}
+
+int process_get_free_slot()
+{
+    for (int i = 0; i< MYOS_MAX_PROCESSES; i++) {
+        if (processes[i] == 0)
+            return i;
+    }
+    return -EISTKN;
+}
+
+int process_load_for_slot(const char *filename, struct process **process, int process_slot)
+{
+    int res = 0;
+    struct task *task = 0;
+    struct process *p;
+    void *program_stack_ptr = 0;
+    if (process_get(process_slot) != 0)
+        return -EISTKN;
+
+    p = kzalloc(sizeof(struct process));
+    if (!p)
+        return -ENOMEM;
+    
+    process_init(p);
+    res = process_load_data(filename, p);
+    if (res < 0) {
+        res = -EIO;
+        goto err;
+    }
+
+    program_stack_ptr = kzalloc(MYOS_USER_PROGRAM_STACK_SIZE);
+    if (!program_stack_ptr) {
+        res = -ENOMEM;
+        goto err;
+    }
+    strcpy(p->filename, filename);
+    p->stack = program_stack_ptr;
+    p->id = process_slot;
+
+    // create a task
+    task = task_new(p);
+    if (task == NULL)
+        res = -EIO;
+
+    p->task = task;
+    res = process_map_memory(p);
+    if (res < 0)
+        goto err;
+
+    *process = p;
+
+    // Add the process to the array
+    processes[process_slot] = p;
+
+err:
+    if (res != MYOS_ALL_OK) {
+        if(p && p->task)
+            task_free(p->task);
+        // free the process data
+    }
+    return res;
+}
+
+int process_load(const char *filename, struct process **process)
+{
+    int res = 0;
+    int process_slot = process_get_free_slot();
+    if (process_slot < 0) {
+        res = -EISTKN;
+        goto err;
+    }
+    res = process_load_for_slot(filename, process, process_slot);
+err:
+    return res;
+}

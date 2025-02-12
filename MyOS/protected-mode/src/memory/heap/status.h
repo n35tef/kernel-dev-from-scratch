@@ -9,4 +9,5 @@
 #define EFSSIG      5
 #define ERDONLY     6
 #define ENOTIMP     7
+#define EISTKN      8
 #endif

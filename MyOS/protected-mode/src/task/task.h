@@ -22,6 +22,8 @@ struct registers
     uint32_t ss;
 };
 
+struct process;
+
 struct task
 {
     // page directory of a task
@@ -29,6 +31,7 @@ struct task
 
     // registers of a task when the task is not running
     struct registers registers;
+    struct process *process;
 
     struct task *next;
     struct task *prev;
@@ -37,6 +40,6 @@ struct task
 struct task *task_get_next();
 struct task *task_get_current();
 void task_free(struct task *task);
-struct task *task_new();
+struct task *task_new(struct process *process);
 
 #endif

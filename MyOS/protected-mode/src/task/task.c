@@ -3,6 +3,7 @@
 #include "status.h"
 #include "memory.h"
 #include "kheap.h"
+#include "process.h"
 
 // Current running task
 struct task *current_task = 0;
@@ -42,7 +43,7 @@ void task_free(struct task *task)
     kfree(task);
 }
 
-int task_init(struct task *task)
+int task_init(struct task *task, struct process *process)
 {
     memset(task, 0, sizeof(struct task));
     // map entire 4gb address space
@@ -53,16 +54,18 @@ int task_init(struct task *task)
     task->registers.ss = USER_DATA_SEGMENT;
     task->registers.esp = MYOS_PROGRAM_VIRT_STACK_ADDR_START;
 
+    task->process = process;
+
     return 0;
 }
 
-struct task *task_new()
+struct task *task_new(struct process *process)
 {
     int res = 0;
     struct task *task = kzalloc(sizeof(struct task));
     if (!task)
         return NULL;
-    res = task_init(task);
+    res = task_init(task, process);
     if (res != MYOS_ALL_OK) {
         task_free(task);
         return NULL;

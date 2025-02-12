@@ -13,6 +13,7 @@
 #include "gdt.h"
 #include "config.h"
 #include "memory.h"
+#include "tss.h"
 
 
 uint16_t *video_mem = 0;
@@ -80,11 +81,15 @@ void panic(const char *msg)
   while(1) ;
 }
 
+struct tss tss;
 struct gdt gdt_real[MYOS_TOTAL_GDT_SEGMENTS];
 struct gdt_structured gdt_structured[MYOS_TOTAL_GDT_SEGMENTS] = {
     {.base = 0x00, .limit = 0x00, .type = 0x00}, // null segment
     {.base = 0x00, .limit = 0xffffffff, .type = 0x9a}, // kernel code segment
-    {.base = 0x00, .limit = 0xffffffff, .type = 0x92} //kernel data segment
+    {.base = 0x00, .limit = 0xffffffff, .type = 0x92}, //kernel data segment
+    {.base = 0x00, .limit = 0xffffffff, .type = 0xf8}, // user code segment
+    {.base = 0x00, .limit = 0xffffffff, .type = 0xf2}, // user data segment
+    {.base = (uint32_t)&tss, .limit = sizeof(tss), .type = 0xe9} //TSS (task switch segment)
 };
 void kernel_main()
 {
@@ -98,7 +103,7 @@ void kernel_main()
   kprint("Hello worlds!\nThis is newline");
   
 
-  memset(gdt_real, 0x00, sizeof(gdt_real));
+  memset(gdt_real, 0, sizeof(gdt_real));
   gdt_structured_to_gdt(gdt_real, gdt_structured, MYOS_TOTAL_GDT_SEGMENTS);
   gdt_load(gdt_real, sizeof(gdt_real));
 
@@ -109,6 +114,15 @@ void kernel_main()
 
   disk_search_and_init();
   idt_init();
+
+  // setup the tss
+  memset(&tss, 0, sizeof(tss));
+  // kernel stack
+  tss.esp0 = 0x600000;
+  tss.ss0 = KERNEL_DATA_SELECTOR;
+
+  // load the tss
+  tss_load(0x28); // 0x28 is offset in gdt_real
 
   kernel_chunk = \
       paging_new_4gb(PAGING_IS_WRITABLE | PAGING_IS_PRESENT | PAGING_ACCESS_FROM_ALL);

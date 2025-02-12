@@ -3,7 +3,7 @@
 
 #include <stdint.h>
 
-#define MYOS_TOTAL_GDT_SEGMENTS 3
+#define MYOS_TOTAL_GDT_SEGMENTS 6
 
 struct gdt
 {

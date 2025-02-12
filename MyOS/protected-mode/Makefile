@@ -3,10 +3,11 @@ FILES := ./build/kernel.asm.o ./build/kernel.o ./build/idt/idt.asm.o \
 		./build/memory/heap/heap.o ./build/memory/heap/kheap.o \
 		./build/memory/paging/paging.o ./build/memory/paging/paging.asm.o \
 		./build/disk/disk.o ./build/string/string.o ./build/fs/pparser.o \
-		./build/disk/streamer.o ./build/fs/file.o ./build/fs/fat/fat16.o
+		./build/disk/streamer.o ./build/fs/file.o ./build/fs/fat/fat16.o \
+		./build/gdt/gdt.asm.o ./build/gdt/gdt.o
 INCLUDES := -I./src -I./src/idt -I./src/memory -I./src/io -I./src/memory/heap \
 		-I./src/memory/paging -I./src/disk -I./src/string -I./src/fs \
-		-I./src/fs/fat
+		-I./src/fs/fat -I./src/gdt
 FLAGS := -ggdb3 -ffreestanding -falign-jumps -falign-functions -falign-labels \
 				-falign-loops -fstrength-reduce -fomit-frame-pointer \
 				-finline-functions -Wno-unused-function -fno-builtin \
@@ -42,6 +43,11 @@ all: ./bin/boot.bin ./bin/kernel.bin
 
 ./build/idt/idt.o: ./src/idt/idt.c
 		i686-elf-gcc $(INCLUDES) $(FLAGS) -c ./src/idt/idt.c -o ./build/idt/idt.o
+
+./build/gdt/gdt.asm.o: ./src/gdt/gdt.asm
+	nasm -f elf -g ./src/gdt/gdt.asm -o ./build/gdt/gdt.asm.o
+./build/gdt/gdt.o: ./src/gdt/gdt.c
+		i686-elf-gcc $(INCLUDES) $(FLAGS) -c ./src/gdt/gdt.c -o ./build/gdt/gdt.o
 
 ./build/memory/memory.o: ./src/memory/memory.c
 		i686-elf-gcc $(INCLUDES) $(FLAGS) -c ./src/memory/memory.c \

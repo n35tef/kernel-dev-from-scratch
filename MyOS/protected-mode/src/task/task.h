@@ -1,0 +1,42 @@
+#ifndef TASK_H
+#define TASK_H
+
+#include "config.h"
+#include "paging.h"
+
+
+struct registers
+{
+    uint32_t edi;
+    uint32_t esi;
+    uint32_t ebp;
+    uint32_t ebx;
+    uint32_t edx;
+    uint32_t ecx;
+    uint32_t eax;
+
+    uint32_t ip;
+    uint32_t cs;
+    uint32_t flags;
+    uint32_t esp;
+    uint32_t ss;
+};
+
+struct task
+{
+    // page directory of a task
+    struct paging_4gb_chunk *page_directory;
+
+    // registers of a task when the task is not running
+    struct registers registers;
+
+    struct task *next;
+    struct task *prev;
+};
+
+struct task *task_get_next();
+struct task *task_get_current();
+void task_free(struct task *task);
+struct task *task_new();
+
+#endif

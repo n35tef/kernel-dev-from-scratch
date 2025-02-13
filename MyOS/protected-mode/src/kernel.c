@@ -14,6 +14,9 @@
 #include "config.h"
 #include "memory.h"
 #include "tss.h"
+#include "task.h"
+#include "process.h"
+#include "status.h"
 
 
 uint16_t *video_mem = 0;
@@ -100,7 +103,7 @@ void kernel_main()
   //video_mem[0] = 0x0341; // endianness 0x4103 prints garbage
   //video_mem[1] = 0x0343;
   terminal_init();
-  kprint("Hello worlds!\nThis is newline");
+  kprint("Hello worlds!\nThis is newline\n");
   
 
   memset(gdt_real, 0, sizeof(gdt_real));
@@ -136,6 +139,15 @@ void kernel_main()
 
   enable_paging();
 
+  struct process *process = 0;
+  int res = process_load("0:/blank.bin", &process);
+  if (res != MYOS_ALL_OK)
+    panic("Failed to load blank.bin!");
+  
+  task_run_first_ever_task();
+
+  while(1) ;
+
   // char *ptr2 = (char *)0x1000;
   // ptr2[0] = 'A';
   // ptr2[1] = 'B';
@@ -147,7 +159,7 @@ void kernel_main()
 
   // disk_read_block(disk_get(0), 20, 4, &buf);
 
-  enable_interrupts();
+  //enable_interrupts();
 
   // struct path_root* rp = pathparser_parse("0:/bin/shell.exe", NULL);
   // if (rp) { }
@@ -157,19 +169,19 @@ void kernel_main()
   // unsigned char c = 0;
   // diskstreamer_recursive_read(stream, &c, 1);
   // diskstreamer_read(stream, &c, 1);
-  int fd = fopen("0:/helou.txt", "r");
-  if (fd) {
-    // kprint("file opened\n");
-    // char buf[16];
-    // fseek(fd, 2, SEEK_SET);
-    // fread(buf, 13, 1, fd);
-    // kprint(buf);
-    struct file_stat s;
-    fstat(fd, &s);
-    fclose(fd);
-    kprint("testing");
-  }
-  while (1) ;
+  // int fd = fopen("0:/helou.txt", "r");
+  // if (fd) {
+  //   // kprint("file opened\n");
+  //   // char buf[16];
+  //   // fseek(fd, 2, SEEK_SET);
+  //   // fread(buf, 13, 1, fd);
+  //   // kprint(buf);
+  //   struct file_stat s;
+  //   fstat(fd, &s);
+  //   fclose(fd);
+  //   kprint("testing");
+  // }
+  // while (1) ;
   // void *ptr = kmalloc(50);
   // void *ptr2 = kmalloc(5000);
   // void *ptr3 = kmalloc(5600);

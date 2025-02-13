@@ -130,8 +130,10 @@ int process_load_for_slot(const char *filename, struct process **process, int pr
 
     // create a task
     task = task_new(p);
-    if (task == NULL)
+    if (task == NULL) {
         res = -EIO;
+        goto err;
+    }
 
     p->task = task;
     res = process_map_memory(p);

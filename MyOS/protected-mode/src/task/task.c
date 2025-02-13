@@ -74,6 +74,7 @@ int task_init(struct task *task, struct process *process)
         return -EIO;
     task->registers.ip = MYOS_PGM_VIRT_ADDR;
     task->registers.ss = USER_DATA_SEGMENT;
+    task->registers.cs = USER_CODE_SEGMENT;
     task->registers.esp = MYOS_PROGRAM_VIRT_STACK_ADDR_START;
 
     task->process = process;
@@ -101,5 +102,6 @@ struct task *task_new(struct process *process)
         task->prev = tail;
         tail = task;
     }
+    current_task = task;
     return task;
 }

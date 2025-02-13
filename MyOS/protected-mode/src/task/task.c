@@ -4,6 +4,7 @@
 #include "memory.h"
 #include "kheap.h"
 #include "process.h"
+#include "idt.h"
 
 // Current running task
 struct task *current_task = 0;
@@ -48,6 +49,29 @@ int task_switch(struct task *task)
     current_task = task;
     paging_switch(task->page_directory);
     return 0;
+}
+
+int task_save_state(struct task *task, struct interrupt_frame *frame)
+{
+    task->registers.ip = frame->ip;
+    task->registers.cs = frame->cs;
+    task->registers.ss = frame->ss;
+    task->registers.flags = frame->flags;
+    task->registers.esp = frame->esp;
+    task->registers.ebp = frame->ebp;
+    task->registers.eax = frame->eax;
+    task->registers.ebx = frame->ebx;
+    task->registers.ecx = frame->ecx;
+    task->registers.edx = frame->edx;
+    task->registers.edi = frame->edi;
+    task->registers.esi = frame->esi;
+}
+void task_current_save_state(struct interrupt_frame *frame)
+{
+    if (!task_get_current())
+        panic("No current task to save\n");
+    struct task *task = task_get_current();
+    task_save_state(task, frame);
 }
 
 int task_page()

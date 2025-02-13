@@ -1,5 +1,6 @@
 [BITS 32]
 global _start
+global kernel_registers
 ; global divzero_problem
 ; global call_int
 ; global clear_int
@@ -46,5 +47,13 @@ _start:
 
 ;call_int:
 ;  int 32
+
+kernel_registers:
+  mov ax, 10
+  mov ds, ax
+  mov es, ax
+  mov gs, ax
+  mov fs, ax
+  ret
 
 times 512-($ - $$) db 0

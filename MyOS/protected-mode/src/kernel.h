@@ -10,6 +10,8 @@
 void kernel_main();
 void kprint(const char *str);
 void panic(const char *msg);
+void kernel_page();
+void kernel_registers();
 
 #endif
 

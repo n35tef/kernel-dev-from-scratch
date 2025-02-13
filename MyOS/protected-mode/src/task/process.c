@@ -76,7 +76,7 @@ static int process_load_data(const char *filename, struct process *process)
 int process_map_binary(struct process *process)
 {
     int res = 0;
-    uint32_t *de = process->task->page_directory->directory_entry;
+    struct paging_4gb_chunk *de = process->task->page_directory;
     paging_map_to(de, (void *)MYOS_PGM_VIRT_ADDR, process->ptr, \
             paging_align_address(process->ptr + process->size), \
             PAGING_IS_PRESENT | PAGING_ACCESS_FROM_ALL | PAGING_IS_WRITABLE);

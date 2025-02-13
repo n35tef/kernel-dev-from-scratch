@@ -38,6 +38,7 @@ struct interrupt_frame
 
 
 typedef void *(*isr80h_command_p)(struct interrupt_frame *frame);
+void isr80h_register_command(int command_id, isr80h_command_p command);
 void idt_init();
 
 #endif

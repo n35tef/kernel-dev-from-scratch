@@ -5,10 +5,11 @@ FILES := ./build/kernel.asm.o ./build/kernel.o ./build/idt/idt.asm.o \
 		./build/disk/disk.o ./build/string/string.o ./build/fs/pparser.o \
 		./build/disk/streamer.o ./build/fs/file.o ./build/fs/fat/fat16.o \
 		./build/gdt/gdt.asm.o ./build/gdt/gdt.o ./build/task/tss.asm.o \
-		./build/task/task.o ./build/task/process.o ./build/task/task.asm.o
+		./build/task/task.o ./build/task/process.o ./build/task/task.asm.o \
+		./build/isr80h/isr80h.o ./build/isr80h/misc.o
 INCLUDES := -I./src -I./src/idt -I./src/memory -I./src/io -I./src/memory/heap \
 		-I./src/memory/paging -I./src/disk -I./src/string -I./src/fs \
-		-I./src/fs/fat -I./src/gdt -I./src/task
+		-I./src/fs/fat -I./src/gdt -I./src/task -I./src/isr80h
 FLAGS := -ggdb3 -ffreestanding -falign-jumps -falign-functions -falign-labels \
 				-falign-loops -fstrength-reduce -fomit-frame-pointer \
 				-finline-functions -Wno-unused-function -fno-builtin \
@@ -45,6 +46,12 @@ all: ./bin/boot.bin ./bin/kernel.bin user_programs
 
 ./build/idt/idt.o: ./src/idt/idt.c
 		i686-elf-gcc $(INCLUDES) $(FLAGS) -c ./src/idt/idt.c -o ./build/idt/idt.o
+
+./build/isr80h/isr80h.o: ./src/isr80h/isr80h.c
+		i686-elf-gcc $(INCLUDES) $(FLAGS) -c ./src/isr80h/isr80h.c -o ./build/isr80h/isr80h.o
+
+./build/isr80h/misc.o: ./src/isr80h/misc.c
+		i686-elf-gcc $(INCLUDES) $(FLAGS) -c ./src/isr80h/misc.c -o ./build/isr80h/misc.o
 
 ./build/gdt/gdt.asm.o: ./src/gdt/gdt.asm
 	nasm -f elf -g ./src/gdt/gdt.asm -o ./build/gdt/gdt.asm.o

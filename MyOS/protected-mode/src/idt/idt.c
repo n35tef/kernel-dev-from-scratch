@@ -70,7 +70,7 @@ void idt_init()
 
 void isr80h_register_command(int command_id, isr80h_command_p command)
 {
-    if (command_id <= 0 || command_id >= MYOS_MAX_ISR80H_COMMANDS)
+    if (command_id < 0 || command_id >= MYOS_MAX_ISR80H_COMMANDS)
         panic("The command is out of bounds\n");
     if (isr80h_commands[command_id])
         panic("Overwriting an existing command\n");
@@ -79,7 +79,7 @@ void isr80h_register_command(int command_id, isr80h_command_p command)
 void *isr80h_handle_command(int command, struct interrupt_frame *frame)
 {
     void *res = 0;
-    if (command <= 0 || command >= MYOS_MAX_ISR80H_COMMANDS)
+    if (command < 0 || command >= MYOS_MAX_ISR80H_COMMANDS)
         return 0;
     
     isr80h_command_p command_func = isr80h_commands[command];

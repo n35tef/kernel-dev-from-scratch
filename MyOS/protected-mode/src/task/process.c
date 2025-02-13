@@ -87,7 +87,16 @@ int process_map_binary(struct process *process)
 // process must be loaded before call to this function
 int process_map_memory(struct process *process)
 {
-    return process_map_binary(process);
+    int res = 0;
+    res = process_map_binary(process);
+    if (res < 0)
+        goto out;
+    paging_map_to(process->task->page_directory, (void *)MYOS_PROGRAM_VIRT_STACK_ADDR_END, \
+            process->stack, paging_align_address(\
+            process->stack+MYOS_USER_PROGRAM_STACK_SIZE), \
+            PAGING_IS_PRESENT | PAGING_ACCESS_FROM_ALL | PAGING_IS_WRITABLE);
+out:
+    return res;
 }
 
 int process_get_free_slot()

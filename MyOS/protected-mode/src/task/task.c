@@ -5,6 +5,7 @@
 #include "kheap.h"
 #include "process.h"
 #include "idt.h"
+#include "string.h"
 
 // Current running task
 struct task *current_task = 0;
@@ -68,6 +69,38 @@ int task_save_state(struct task *task, struct interrupt_frame *frame)
 
     return 0;
 }
+
+int copy_string_from_task(struct task *task, void *virt, void *phys, int max)
+{
+    if (max >= PAGING_PAGE_SIZE)
+        return -EINVARG;
+    int res = 0;
+    char *tmp = kzalloc(max);
+    if(!tmp) {
+        res = -ENOMEM;
+        goto err;
+    }
+    uint32_t *task_dir = task->page_directory->directory_entry;
+    uint32_t old_entry = paging_get(task_dir, tmp);
+    paging_map(task->page_directory, tmp, tmp, PAGING_IS_WRITABLE | PAGING_IS_PRESENT | \
+            PAGING_ACCESS_FROM_ALL);
+    paging_switch(task->page_directory);
+    strcpy(tmp, virt);
+    kernel_page();
+
+    res = paging_set(task_dir, tmp, old_entry);
+    if (res < 0) {
+        res = -EIO;
+        goto err2;
+    }
+    strcpy(phys, tmp);
+
+err2:
+    kfree(tmp);
+err:
+    return res;
+}
+
 void task_current_save_state(struct interrupt_frame *frame)
 {
     if (!task_get_current())

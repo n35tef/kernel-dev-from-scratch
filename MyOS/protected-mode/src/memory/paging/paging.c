@@ -127,3 +127,13 @@ int paging_set(uint32_t *directory, void *virt_addr, uint32_t val)
 
     return res;
 }
+
+uint32_t paging_get(uint32_t *dir, void *virt)
+{
+    uint32_t directory_index = 0;
+    uint32_t table_index = 0;
+    paging_get_indexes(virt, &directory_index, &table_index);
+    uint32_t entry = dir[directory_index];
+    uint32_t *table = (uint32_t *)(entry & 0xfffff000);
+    return table[table_index];
+}

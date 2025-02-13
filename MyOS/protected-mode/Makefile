@@ -5,7 +5,7 @@ FILES := ./build/kernel.asm.o ./build/kernel.o ./build/idt/idt.asm.o \
 		./build/disk/disk.o ./build/string/string.o ./build/fs/pparser.o \
 		./build/disk/streamer.o ./build/fs/file.o ./build/fs/fat/fat16.o \
 		./build/gdt/gdt.asm.o ./build/gdt/gdt.o ./build/task/tss.asm.o \
-		./build/task/task.o ./build/task/process.o
+		./build/task/task.o ./build/task/process.o ./build/task/task.asm.o
 INCLUDES := -I./src -I./src/idt -I./src/memory -I./src/io -I./src/memory/heap \
 		-I./src/memory/paging -I./src/disk -I./src/string -I./src/fs \
 		-I./src/fs/fat -I./src/gdt -I./src/task
@@ -74,6 +74,9 @@ all: ./bin/boot.bin ./bin/kernel.bin
 
 ./build/task/tss.asm.o: ./src/task/tss.asm
 	nasm -f elf -g ./src/task/tss.asm -o ./build/task/tss.asm.o
+
+./build/task/task.asm.o: ./src/task/task.asm
+	nasm -f elf -g ./src/task/task.asm -o ./build/task/task.asm.o
 
 ./build/task/task.o: ./src/task/task.c
 		i686-elf-gcc $(INCLUDES) $(FLAGS) -c ./src/task/task.c -o ./build/task/task.o

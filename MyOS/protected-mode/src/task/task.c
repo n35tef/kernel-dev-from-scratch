@@ -43,6 +43,28 @@ void task_free(struct task *task)
     kfree(task);
 }
 
+int task_switch(struct task *task)
+{
+    current_task = task;
+    paging_switch(task->page_directory->directory_entry);
+    return 0;
+}
+
+int task_page()
+{
+    user_registers();
+    task_switch(current_task);
+    return 0;
+}
+
+void task_run_first_ever_task()
+{
+    if (!current_task)
+        panic("task_run_first_ever_task(): No current task exists!\n");
+    task_switch(head);
+    task_return(&head->registers);
+}
+
 int task_init(struct task *task, struct process *process)
 {
     memset(task, 0, sizeof(struct task));

@@ -36,6 +36,8 @@ struct interrupt_frame
     uint32_t ss;
 } __attribute__((packed));
 
+
+typedef void *(*isr80h_command_p)(struct interrupt_frame *frame);
 void idt_init();
 
 #endif

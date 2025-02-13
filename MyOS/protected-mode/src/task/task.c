@@ -65,6 +65,8 @@ int task_save_state(struct task *task, struct interrupt_frame *frame)
     task->registers.edx = frame->edx;
     task->registers.edi = frame->edi;
     task->registers.esi = frame->esi;
+
+    return 0;
 }
 void task_current_save_state(struct interrupt_frame *frame)
 {

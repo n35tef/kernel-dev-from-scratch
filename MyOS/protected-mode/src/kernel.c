@@ -145,15 +145,15 @@ void kernel_main()
       PAGING_IS_PRESENT | PAGING_IS_WRITABLE); */
 
   enable_paging();
-  
+
   isr80h_register_commands();
 
-  // struct process *process = 0;
-  // int res = process_load("0:/blank.bin", &process);
-  // if (res != MYOS_ALL_OK)
-  //   panic("Failed to load blank.bin!");
+  struct process *process = 0;
+  int res = process_load("0:/blank.bin", &process);
+  if (res != MYOS_ALL_OK)
+    panic("Failed to load blank.bin!");
   
-  // task_run_first_ever_task();
+  task_run_first_ever_task();
 
   while(1) ;
 

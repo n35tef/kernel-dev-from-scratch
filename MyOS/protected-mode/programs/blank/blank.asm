@@ -3,5 +3,9 @@
 section .asm
 global _start
 
-label:
-    jmp label
+_start:
+
+    mov eax, 0
+    int 0x80
+
+    jmp $

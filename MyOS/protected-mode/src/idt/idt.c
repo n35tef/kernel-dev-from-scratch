@@ -4,7 +4,7 @@
 #include "kernel.h"
 #include "io.h"
 #include "task.h"
-
+#include "status.h"
 
 struct idt_desc idt_descriptors[MYOS_TOTAL_INTERRUPTS];
 struct idtr_desc idtr_descriptor;
@@ -17,6 +17,8 @@ extern void isr80h_wrapper();
 
 extern void *interrupt_pointer_table[MYOS_TOTAL_INTERRUPTS];
 
+static interrupt_callback_fn_p interrupt_callbacks[MYOS_TOTAL_INTERRUPTS];
+
 void no_interrupt_handler()
 {
     outb(0x20, 0x20);
@@ -24,6 +26,12 @@ void no_interrupt_handler()
 
 void interrupt_handler(int interrupt, struct interrupt_frame *frame)
 {
+    kernel_page();
+    if (interrupt_callbacks[interrupt] != 0) {
+        task_current_save_state(frame);
+        interrupt_callbacks[interrupt](frame);
+    }
+    task_page();
     // ack
     outb(0x20, 0x20);
 };
@@ -66,6 +74,15 @@ void idt_init()
     // load the interrupt descriptor table
     idt_load(&idtr_descriptor);
 
+}
+
+int idt_register_interrupt_callback(int interrupt, interrupt_callback_fn_p cb)
+{
+    if (interrupt < 0 || interrupt >= MYOS_TOTAL_INTERRUPTS)
+        return -EINVARG;
+    
+    interrupt_callbacks[interrupt] = cb;
+    return 0;
 }
 
 void isr80h_register_command(int command_id, isr80h_command_p command)

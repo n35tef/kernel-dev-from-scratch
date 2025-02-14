@@ -18,8 +18,17 @@ struct process
     void *stack;
     // size of the data pointed to by ptr
     uint32_t size;
+    struct keyboard_buffer
+    {
+        char buffer[MYOS_KEYBOARD_BUFFER_SIZE];
+        int head;
+        int tail;
+    } keyboard;
 };
 
 int process_load(const char *filename, struct process **process);
+int process_load_for_slot(const char *filename, struct process **process, int process_slot);
+struct process *process_get_current();
+struct process *process_get(int index);
 
 #endif

@@ -7,7 +7,7 @@ FILES := ./build/kernel.asm.o ./build/kernel.o ./build/idt/idt.asm.o \
 		./build/gdt/gdt.asm.o ./build/gdt/gdt.o ./build/task/tss.asm.o \
 		./build/task/task.o ./build/task/process.o ./build/task/task.asm.o \
 		./build/isr80h/isr80h.o ./build/isr80h/misc.o ./build/isr80h/ioisr.o \
-		./build/keyboard/keyboard.o
+		./build/keyboard/keyboard.o ./build/keyboard/classic.o
 INCLUDES := -I./src -I./src/idt -I./src/memory -I./src/io -I./src/memory/heap \
 		-I./src/memory/paging -I./src/disk -I./src/string -I./src/fs \
 		-I./src/fs/fat -I./src/gdt -I./src/task -I./src/isr80h -I./src/keyboard
@@ -111,6 +111,10 @@ all: ./bin/boot.bin ./bin/kernel.bin user_programs
 ./build/keyboard/keyboard.o: ./src/keyboard/keyboard.c
 		i686-elf-gcc $(INCLUDES) $(FLAGS) -c ./src/keyboard/keyboard.c \
 		-o ./build/keyboard/keyboard.o
+
+./build/keyboard/classic.o: ./src/keyboard/classic.c
+		i686-elf-gcc $(INCLUDES) $(FLAGS) -c ./src/keyboard/classic.c \
+		-o ./build/keyboard/classic.o
 
 ./build/fs/pparser.o: ./src/fs/pparser.c
 		i686-elf-gcc $(INCLUDES) $(FLAGS) -c ./src/fs/pparser.c \

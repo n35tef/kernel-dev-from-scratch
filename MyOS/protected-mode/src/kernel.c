@@ -110,7 +110,6 @@ void kernel_main()
   //video_mem[0] = 0x0341; // endianness 0x4103 prints garbage
   //video_mem[1] = 0x0343;
   terminal_init();
-  kprint("Hello worlds!\nThis is newline\n");
   
 
   memset(gdt_real, 0, sizeof(gdt_real));

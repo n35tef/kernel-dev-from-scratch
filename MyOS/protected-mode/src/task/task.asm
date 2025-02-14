@@ -5,6 +5,7 @@ section .asm
 global restore_general_purpose_registers
 global task_return
 global user_registers
+
 ; void task_return(struct registers *regs)
 task_return:
     mov ebp, esp

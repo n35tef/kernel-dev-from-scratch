@@ -162,13 +162,13 @@ struct task *task_new(struct process *process)
     if (head == 0) {
         head = task;
         tail = task;
+        current_task = task;
     }
     else {
         tail->next = task;
         task->prev = tail;
         tail = task;
     }
-    current_task = task;
     return task;
 }
 

@@ -12,6 +12,7 @@ void kprint(const char *str);
 void panic(const char *msg);
 void kernel_page();
 void kernel_registers();
+void terminal_writechar(char c, char colour);
 
 #endif
 

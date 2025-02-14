@@ -12,20 +12,21 @@ struct idtr_desc idtr_descriptor;
 static isr80h_command_p isr80h_commands[MYOS_MAX_ISR80H_COMMANDS];
 
 extern void idt_load(struct idtr_desc *ptr);
-extern void int21h();
 extern void no_interrupt();
 extern void isr80h_wrapper();
 
-void int21h_handler()
-{
-    kprint("Keyboard pressed\n");
-    outb(0x20, 0x20);
-}
+extern void *interrupt_pointer_table[MYOS_TOTAL_INTERRUPTS];
 
 void no_interrupt_handler()
 {
     outb(0x20, 0x20);
 }
+
+void interrupt_handler(int interrupt, struct interrupt_frame *frame)
+{
+    // ack
+    outb(0x20, 0x20);
+};
 
 void idt_divzero()
 {
@@ -57,10 +58,9 @@ void idt_init()
     //idt_set(0, idt_divzero);
     //idt_set(32, idt_call);
     for (int i=0; i< MYOS_TOTAL_INTERRUPTS; ++i) {
-        idt_set(i, no_interrupt);
+        idt_set(i, interrupt_pointer_table[i]);
     }
     idt_set(0, idt_divzero);
-    idt_set(0x21, int21h);
     idt_set(0x80, isr80h_wrapper);
 
     // load the interrupt descriptor table

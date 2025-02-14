@@ -103,10 +103,10 @@ struct gdt_structured gdt_structured[MYOS_TOTAL_GDT_SEGMENTS] = {
     {.base = (uint32_t)&tss, .limit = sizeof(tss), .type = 0xe9} //TSS (task switch segment)
 };
 
-void pic_timer_callback(struct interrupt_frame *frame)
-{
-  kprint("Timer activated\n");
-}
+// void pic_timer_callback()
+// {
+//   kprint("Timer activated\n");
+// }
 
 void kernel_main()
 {
@@ -156,14 +156,14 @@ void kernel_main()
 
   keyboard_init();
 
-  idt_register_interrupt_callback(0x20, pic_timer_callback);
+  // idt_register_interrupt_callback(0x20, pic_timer_callback);
 
   struct process *process = 0;
   int res = process_load("0:/blank.bin", &process);
   if (res != MYOS_ALL_OK)
     panic("Failed to load blank.bin!");
   
-  keyboard_push('A');
+  // keyboard_push('A');
   task_run_first_ever_task();
 
   while(1) ;

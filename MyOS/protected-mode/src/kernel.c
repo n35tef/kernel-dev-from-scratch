@@ -163,6 +163,7 @@ void kernel_main()
   if (res != MYOS_ALL_OK)
     panic("Failed to load blank.bin!");
   
+  keyboard_push('A');
   task_run_first_ever_task();
 
   while(1) ;

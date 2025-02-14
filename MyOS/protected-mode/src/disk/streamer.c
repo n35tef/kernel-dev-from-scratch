@@ -1,3 +1,4 @@
+#include <stdbool.h>
 #include "streamer.h"
 #include "kheap.h"
 #include "config.h"
@@ -24,24 +25,29 @@ int diskstreamer_seek(struct disk_stream *stream, int pos)
 int diskstreamer_read(struct disk_stream *stream, void *out, int total)
 {
     int tmp_total = total;
+    bool overflow = false;
     int res = 0;
     do {
         int sector = stream->pos / MYOS_SECTOR_SIZE;
         int offset = stream->pos % MYOS_SECTOR_SIZE;
+        int total_to_read = tmp_total;
+        overflow = (offset+total_to_read) >= MYOS_SECTOR_SIZE;
         char buf[MYOS_SECTOR_SIZE];
+        
+        if (overflow)
+            total_to_read -= (offset+total_to_read) - MYOS_SECTOR_SIZE;
 
         res = disk_read_block(stream->disk, sector, 1, buf);
         if (res < 0)
             return -EINVARG;
-        int total_to_read = tmp_total > MYOS_SECTOR_SIZE ? MYOS_SECTOR_SIZE : tmp_total;
         for (int i = 0; i < total_to_read; i++) {
             *(char *)out++ = buf[offset+i];
         }
 
         // Ajdust the stream
         stream->pos += total_to_read;
-        tmp_total -= MYOS_SECTOR_SIZE;
-    } while (tmp_total > MYOS_SECTOR_SIZE);
+        tmp_total -= total_to_read;
+    } while (overflow);
 
     return res;
 }

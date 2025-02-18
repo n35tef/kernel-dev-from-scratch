@@ -125,5 +125,6 @@ typedef struct
     elf32_half st_shndx;
 } __attribute__((packed)) elf32_sym;
 
-
+uint32_t elf_get_entry(elf_header *elf_header);
+void *elf_get_entry_ptr(elf_header *elf_header);
 #endif

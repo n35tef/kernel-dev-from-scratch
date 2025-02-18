@@ -1,0 +1,23 @@
+#ifndef ELFLOADER_H
+#define ELFLOADER_H
+
+#include <stdint.h>
+#include <stddef.h>
+
+#include "elf.h"
+#include "config.h"
+
+typedef struct 
+{
+    char filename[MYOS_MAX_PATH];
+    int in_memory_size;
+    // phys mem addr that this elf file is loaded at
+    void *elf_memory;
+    void *virt_base_addr;
+    void *virt_end_addr;
+    void *phys_base_addr;
+    void *phys_end_addr;
+} __attribute__((packed)) elf_file;
+
+
+#endif

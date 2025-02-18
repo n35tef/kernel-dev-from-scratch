@@ -15,8 +15,8 @@ void *isr80h_command1_print(struct interrupt_frame *frame)
 
 void *isr80h_command2_getkey(struct interrupt_frame *frame)
 {
-    keyboard_pop();
-    return 0;
+    char c = keyboard_pop();
+    return (void *)((int)c);
 }
 
 void *isr80h_command3_putchar(struct interrupt_frame *frame)

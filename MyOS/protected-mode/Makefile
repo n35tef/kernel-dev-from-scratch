@@ -7,10 +7,12 @@ FILES := ./build/kernel.asm.o ./build/kernel.o ./build/idt/idt.asm.o \
 		./build/gdt/gdt.asm.o ./build/gdt/gdt.o ./build/task/tss.asm.o \
 		./build/task/task.o ./build/task/process.o ./build/task/task.asm.o \
 		./build/isr80h/isr80h.o ./build/isr80h/misc.o ./build/isr80h/ioisr.o \
-		./build/keyboard/keyboard.o ./build/keyboard/classic.o
+		./build/keyboard/keyboard.o ./build/keyboard/classic.o \
+		./build/loader/formats/elf.o ./build/loader/formats/elfloader.o
 INCLUDES := -I./src -I./src/idt -I./src/memory -I./src/io -I./src/memory/heap \
 		-I./src/memory/paging -I./src/disk -I./src/string -I./src/fs \
-		-I./src/fs/fat -I./src/gdt -I./src/task -I./src/isr80h -I./src/keyboard
+		-I./src/fs/fat -I./src/gdt -I./src/task -I./src/isr80h -I./src/keyboard \
+		-I./src/loader/formats
 FLAGS := -ggdb3 -ffreestanding -falign-jumps -falign-functions -falign-labels \
 				-falign-loops -fstrength-reduce -fomit-frame-pointer \
 				-finline-functions -Wno-unused-function -fno-builtin \
@@ -92,6 +94,12 @@ all: ./bin/boot.bin ./bin/kernel.bin user_programs
 
 ./build/task/task.o: ./src/task/task.c
 		i686-elf-gcc $(INCLUDES) $(FLAGS) -c ./src/task/task.c -o ./build/task/task.o
+
+./build/loader/formats/elf.o: ./src/loader/formats/elf.c
+		i686-elf-gcc $(INCLUDES) $(FLAGS) -c ./src/loader/formats/elf.c -o ./build/loader/formats/elf.o
+
+./build/loader/formats/elfloader.o: ./src/loader/formats/elfloader.c
+		i686-elf-gcc $(INCLUDES) $(FLAGS) -c ./src/loader/formats/elfloader.c -o ./build/loader/formats/elfloader.o
 
 ./build/task/process.o: ./src/task/process.c
 		i686-elf-gcc $(INCLUDES) $(FLAGS) -c ./src/task/process.c -o ./build/task/process.o

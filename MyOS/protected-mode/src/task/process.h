@@ -4,6 +4,12 @@
 #include <stdint.h>
 #include "config.h"
 #include "task.h"
+#include "elfloader.h"
+
+#define PROCESS_FILETYPE_ELF 0
+#define PROCESS_FILETYPE_BINARY 1
+
+typedef unsigned char process_file_t;
 
 struct process
 {
@@ -12,8 +18,13 @@ struct process
     struct task *task;
     // malloc allocations of the process
     void *allocations[MYOS_MAX_PGM_ALLOCATIONS];
+    process_file_t filetype;
     // physical pointer to the process memory
-    void *ptr;
+    union {
+        void *ptr;
+        elf_file *elf_file;
+    };
+    
     // physical pointer to the stack memory
     void *stack;
     // size of the data pointed to by ptr

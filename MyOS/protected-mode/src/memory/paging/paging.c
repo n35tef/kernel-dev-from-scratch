@@ -73,6 +73,14 @@ void *paging_align_address(void *ptr)
     return (void *)(uint32_t)ptr + PAGING_PAGE_SIZE - (uint32_t)ptr % PAGING_PAGE_SIZE;
 }
 
+void *paging_align_to_lower_page(void *addr)
+{
+    uint32_t a = (uint32_t)addr;
+    a -= (a % PAGING_PAGE_SIZE);
+    return (void *)a;
+
+}
+
 int paging_map(struct paging_4gb_chunk *dir, void *virt, void *phys, int flags)
 {
     if (!(paging_is_aligned(virt) && paging_is_aligned(phys)))

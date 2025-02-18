@@ -7,6 +7,8 @@
 #include "file.h"
 #include "paging.h"
 #include "string.h"
+#include "elfloader.h"
+#include "kernel.h"
 
 struct process *current_process = 0;
 
@@ -64,6 +66,7 @@ static int process_load_binary(const char *filename, struct process *process)
         goto err;
     }
 
+    process->filetype = PROCESS_FILETYPE_BINARY;
     process->ptr = program_data_ptr;
     process->size = stat.filesize;
     
@@ -72,10 +75,28 @@ err:
     return res;
 }
 
+static int process_load_elf(const char *filename, struct process *process)
+{
+    int res = 0;
+    elf_file *ef = 0;
+    res = elf_load(filename, &ef);
+    if (res < 0)
+        goto err;
+    
+    process->filetype = PROCESS_FILETYPE_ELF;
+    process->elf_file = ef;
+    return res;
+err:
+    res = -EINFORMAT;
+    return res;
+}
+
 static int process_load_data(const char *filename, struct process *process)
 {
     int res = 0;
-    res = process_load_binary(filename, process);
+    res = process_load_elf(filename, process);
+    if (res == -EINFORMAT)
+        res = process_load_binary(filename, process);
     return res;
 }
 
@@ -90,17 +111,41 @@ int process_map_binary(struct process *process)
     return res;
 }
 
+int process_map_elf(struct process *process)
+{
+    int res = 0;
+    elf_file *ef = process->elf_file;
+    res = paging_map_to(process->task->page_directory, \
+            paging_align_to_lower_page(elf_virt_base(ef)),\
+            elf_phys_base(ef), paging_align_address(elf_phys_end(ef)),\
+            PAGING_IS_PRESENT | PAGING_ACCESS_FROM_ALL | PAGING_IS_WRITABLE);
+
+    return res;
+}
+
 // process must be loaded before call to this function
 int process_map_memory(struct process *process)
 {
     int res = 0;
-    res = process_map_binary(process);
-    if (res < 0)
-        goto out;
-    paging_map_to(process->task->page_directory, (void *)MYOS_PROGRAM_VIRT_STACK_ADDR_END, \
-            process->stack, paging_align_address(\
-            process->stack+MYOS_USER_PROGRAM_STACK_SIZE), \
-            PAGING_IS_PRESENT | PAGING_ACCESS_FROM_ALL | PAGING_IS_WRITABLE);
+    if (process->filetype == PROCESS_FILETYPE_BINARY) {
+        res = process_map_binary(process);
+        if (res < 0)
+            goto out;
+    }
+    else if (process->filetype == PROCESS_FILETYPE_ELF) {
+        res = process_map_elf(process);
+        if (res < 0)
+            goto out;
+    }
+    else {
+        panic("process_map_memory(): unknown process filetype\n");
+    }
+    paging_map_to(process->task->page_directory, \
+                (void *)MYOS_PROGRAM_VIRT_STACK_ADDR_END, \
+                process->stack, paging_align_address(\
+                process->stack+MYOS_USER_PROGRAM_STACK_SIZE), \
+                PAGING_IS_PRESENT | PAGING_ACCESS_FROM_ALL | PAGING_IS_WRITABLE);
+
 out:
     return res;
 }

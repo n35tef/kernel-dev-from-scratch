@@ -20,5 +20,11 @@ typedef struct
 } __attribute__((packed)) elf_file;
 
 int elf_load(const char *filename, elf_file **file_out);
-void elf_close(elf_file *elf_file)
+void elf_close(elf_file *elf_file);
+
+void *elf_virt_base(elf_file *file);
+void *elf_virt_end(elf_file *file);
+void *elf_phys_base(elf_file *file);
+void *elf_phys_end(elf_file *file);
+
 #endif

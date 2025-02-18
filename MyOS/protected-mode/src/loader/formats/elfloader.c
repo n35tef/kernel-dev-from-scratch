@@ -9,7 +9,7 @@
 #include "kernel.h"
 #include "config.h"
 
-const char *elf_signature[] = {0x7f, 'E', 'L', 'F'};
+const char elf_signature[] = {0x7f, 'E', 'L', 'F'};
 
 static bool elf_valid_signature(void *buffer)
 {
@@ -45,7 +45,7 @@ void *elf_memory(elf_file *file)
     return file->elf_memory;
 }
 
-elf_header *elf_header(elf_file *file)
+elf_header *elf_header_get(elf_file *file)
 {
     return file->elf_memory;
 }
@@ -110,7 +110,7 @@ int elf_process_phdr_pt_load(elf_file *elf_file, elf32_phdr *phdr)
     if ((elf_file->virt_base_addr >= (void *)phdr->p_vaddr) ||
         (elf_file->virt_base_addr == 0)) {
             elf_file->virt_base_addr = (void *)phdr->p_vaddr;
-            elf_file->phys_base_addr = elf_memory(elf_file) + phdr->p_offset
+            elf_file->phys_base_addr = elf_memory(elf_file) + phdr->p_offset;
     }
 
     unsigned int end_va = phdr->p_vaddr + phdr->p_filesz;
@@ -118,7 +118,7 @@ int elf_process_phdr_pt_load(elf_file *elf_file, elf32_phdr *phdr)
         (elf_file->virt_end_addr == 0)) {
             elf_file->virt_end_addr = (void *)end_va;
             elf_file->phys_end_addr = \
-                    elf_memory(elf_file) + phdr->poffset + phdr->p_filesz;
+                    elf_memory(elf_file) + phdr->p_offset + phdr->p_filesz;
     }
     return 0;
 }
@@ -137,10 +137,10 @@ int elf_process_pheader(elf_file *elf_file, elf32_phdr *phdr)
     return res;
 }
 
-int elf_process_pheader(elf_file *elf_file)
+int elf_process_pheaders(elf_file *elf_file)
 {
     int res = 0;
-    elf_header *header = elf_header(elf_file);
+    elf_header *header = elf_header_get(elf_file);
     for (int i = 0; i < header->e_phnum; i++) {
         elf32_phdr *phdr = elf_program_header(header, i);
         res = elf_process_pheader(elf_file, phdr);
@@ -150,11 +150,11 @@ int elf_process_pheader(elf_file *elf_file)
     return res;
 }
 
-int process_loaded(elf_file *elf_file)
+int elf_process_loaded(elf_file *elf_file)
 {
     int res = 0;
-    elf_header *header = elf_header(elf_file);
-    int res = elf_validate_loaded(header);
+    elf_header *header = elf_header_get(elf_file);
+    res = elf_validate_loaded(header);
     if (res < 0)
         goto out;
     res = elf_process_pheaders(elf_file);
@@ -191,8 +191,8 @@ out:
 
 void elf_close(elf_file *elf_file)
 {
-    if (!file)
-        return 0;
-    kfree(file->elf_memory);
-    kfree(file);
+    if (!elf_file)
+        return;
+    kfree(elf_file->elf_memory);
+    kfree(elf_file);
 }

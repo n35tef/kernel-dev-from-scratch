@@ -25,7 +25,7 @@ all: ./bin/boot.bin ./bin/kernel.bin user_programs
 	sudo mount -t vfat ./bin/os.bin /mnt/d/
 	# copy a file over
 	sudo cp ./helou.txt /mnt/d
-	sudo cp ./programs/blank/build/blank.bin /mnt/d
+	sudo cp ./programs/blank/build/blank.elf /mnt/d
 	sudo umount /mnt/d
 
 ./bin/kernel.bin: $(FILES)

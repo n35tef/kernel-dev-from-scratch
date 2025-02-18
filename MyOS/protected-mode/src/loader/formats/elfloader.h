@@ -19,5 +19,6 @@ typedef struct
     void *phys_end_addr;
 } __attribute__((packed)) elf_file;
 
-
+int elf_load(const char *filename, elf_file **file_out);
+void elf_close(elf_file *elf_file)
 #endif

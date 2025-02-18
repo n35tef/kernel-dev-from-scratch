@@ -104,3 +104,95 @@ int elf_validate_loaded(elf_header *header)
     bool has_pgm_header = elf_has_program_header(header);
     return magic_ok && class_ok && has_pgm_header ? MYOS_ALL_OK : -EINVARG;
 }
+
+int elf_process_phdr_pt_load(elf_file *elf_file, elf32_phdr *phdr)
+{
+    if ((elf_file->virt_base_addr >= (void *)phdr->p_vaddr) ||
+        (elf_file->virt_base_addr == 0)) {
+            elf_file->virt_base_addr = (void *)phdr->p_vaddr;
+            elf_file->phys_base_addr = elf_memory(elf_file) + phdr->p_offset
+    }
+
+    unsigned int end_va = phdr->p_vaddr + phdr->p_filesz;
+    if ((elf_file->virt_end_addr <= (void *)end_va) || 
+        (elf_file->virt_end_addr == 0)) {
+            elf_file->virt_end_addr = (void *)end_va;
+            elf_file->phys_end_addr = \
+                    elf_memory(elf_file) + phdr->poffset + phdr->p_filesz;
+    }
+    return 0;
+}
+
+int elf_process_pheader(elf_file *elf_file, elf32_phdr *phdr)
+{
+    int res = 0;
+    switch(phdr->p_type) {
+        case PT_LOAD:
+            res = elf_process_phdr_pt_load(elf_file, phdr);
+            break;
+        default:
+            break;
+
+    }
+    return res;
+}
+
+int elf_process_pheader(elf_file *elf_file)
+{
+    int res = 0;
+    elf_header *header = elf_header(elf_file);
+    for (int i = 0; i < header->e_phnum; i++) {
+        elf32_phdr *phdr = elf_program_header(header, i);
+        res = elf_process_pheader(elf_file, phdr);
+        if (res < 0)
+            break;
+    }
+    return res;
+}
+
+int process_loaded(elf_file *elf_file)
+{
+    int res = 0;
+    elf_header *header = elf_header(elf_file);
+    int res = elf_validate_loaded(header);
+    if (res < 0)
+        goto out;
+    res = elf_process_pheaders(elf_file);
+    if (res < 0)
+        goto out;
+out:
+    return res;
+}
+
+int elf_load(const char *filename, elf_file **file_out)
+{
+    elf_file *ef = kzalloc(sizeof(elf_file));
+    int fd = 0;
+    int res = fopen(filename, "r");
+    if (res <= 0)
+        goto out;
+    fd = res;
+    struct file_stat stat;
+    res = fstat(fd, &stat);
+    if (res < 0)
+        goto out;
+    ef->elf_memory = kzalloc(stat.filesize);
+    res = fread(ef->elf_memory, stat.filesize, 1, fd);
+    if (res < 0)
+        goto out;
+    res = elf_process_loaded(ef);
+    if (res < 0)
+        goto out;
+    *file_out = ef;
+out:
+    fclose(fd);
+    return res;
+}
+
+void elf_close(elf_file *elf_file)
+{
+    if (!file)
+        return 0;
+    kfree(file->elf_memory);
+    kfree(file);
+}

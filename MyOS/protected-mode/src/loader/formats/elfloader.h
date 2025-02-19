@@ -27,4 +27,13 @@ void *elf_virt_end(elf_file *file);
 void *elf_phys_base(elf_file *file);
 void *elf_phys_end(elf_file *file);
 
+elf32_phdr *elf_pheader(elf_header *header);
+
+elf_header *elf_header_get(elf_file *file);
+elf32_shdr *elf_sheader_get(elf_header *header);
+void *elf_memory_get(elf_file *file);
+elf32_phdr *elf_program_header_get(elf_header *header, int index);
+elf32_shdr *elf_section_get(elf_header *header, int index);
+void *elf_phdr_phys_address(elf_file *file, elf32_phdr *phdr);
+
 #endif

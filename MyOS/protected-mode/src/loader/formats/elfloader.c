@@ -40,7 +40,7 @@ static bool elf_has_program_header(elf_header *header)
     return header->e_phoff != 0;
 }
 
-void *elf_memory(elf_file *file)
+void *elf_memory_get(elf_file *file)
 {
     return file->elf_memory;
 }
@@ -50,7 +50,7 @@ elf_header *elf_header_get(elf_file *file)
     return file->elf_memory;
 }
 
-elf32_shdr *elf_sheader(elf_header *header)
+elf32_shdr *elf_sheader_get(elf_header *header)
 {
     return (elf32_shdr*)((int)header + header->e_shoff);
 }
@@ -62,19 +62,24 @@ elf32_phdr *elf_pheader(elf_header *header)
     return (elf32_phdr *)((int)header + header->e_phoff);
 }
 
-elf32_phdr *elf_program_header(elf_header *header, int index)
+elf32_phdr *elf_program_header_get(elf_header *header, int index)
 {
     return &elf_pheader(header)[index];
 }
 
-elf32_shdr *elf_section(elf_header *header, int index)
+elf32_shdr *elf_section_get(elf_header *header, int index)
 {
-    return &elf_sheader(header)[index];
+    return &elf_sheader_get(header)[index];
+}
+
+void *elf_phdr_phys_address(elf_file *file, elf32_phdr *phdr)
+{
+    return elf_memory_get(file)+phdr->p_offset;
 }
 
 char *elf_str_table(elf_header *header)
 {
-    return (char *)header + elf_section(header, header->e_shstrndx)->sh_offset;
+    return (char *)header + elf_section_get(header, header->e_shstrndx)->sh_offset;
 }
 
 void *elf_virt_base(elf_file *file)
@@ -110,7 +115,7 @@ int elf_process_phdr_pt_load(elf_file *elf_file, elf32_phdr *phdr)
     if ((elf_file->virt_base_addr >= (void *)phdr->p_vaddr) ||
         (elf_file->virt_base_addr == 0)) {
             elf_file->virt_base_addr = (void *)phdr->p_vaddr;
-            elf_file->phys_base_addr = elf_memory(elf_file) + phdr->p_offset;
+            elf_file->phys_base_addr = elf_memory_get(elf_file) + phdr->p_offset;
     }
 
     unsigned int end_va = phdr->p_vaddr + phdr->p_filesz;
@@ -118,7 +123,7 @@ int elf_process_phdr_pt_load(elf_file *elf_file, elf32_phdr *phdr)
         (elf_file->virt_end_addr == 0)) {
             elf_file->virt_end_addr = (void *)end_va;
             elf_file->phys_end_addr = \
-                    elf_memory(elf_file) + phdr->p_offset + phdr->p_filesz;
+                    elf_memory_get(elf_file) + phdr->p_offset + phdr->p_filesz;
     }
     return 0;
 }
@@ -142,7 +147,7 @@ int elf_process_pheaders(elf_file *elf_file)
     int res = 0;
     elf_header *header = elf_header_get(elf_file);
     for (int i = 0; i < header->e_phnum; i++) {
-        elf32_phdr *phdr = elf_program_header(header, i);
+        elf32_phdr *phdr = elf_program_header_get(header, i);
         res = elf_process_pheader(elf_file, phdr);
         if (res < 0)
             break;

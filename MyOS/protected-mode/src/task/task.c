@@ -138,7 +138,13 @@ int task_init(struct task *task, struct process *process)
     task->page_directory = paging_new_4gb(PAGING_IS_PRESENT | PAGING_ACCESS_FROM_ALL);
     if (!task->page_directory)
         return -EIO;
-    task->registers.ip = MYOS_PGM_VIRT_ADDR;
+    
+    if (process->filetype == PROCESS_FILETYPE_ELF) {
+        task->registers.ip = elf_header_get(process->elf_file)->e_entry;
+    }
+    else {
+        task->registers.ip = MYOS_PGM_VIRT_ADDR;
+    }
     task->registers.ss = USER_DATA_SEGMENT;
     task->registers.cs = USER_CODE_SEGMENT;
     task->registers.esp = MYOS_PROGRAM_VIRT_STACK_ADDR_START;

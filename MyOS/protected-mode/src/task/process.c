@@ -115,11 +115,21 @@ int process_map_elf(struct process *process)
 {
     int res = 0;
     elf_file *ef = process->elf_file;
-    res = paging_map_to(process->task->page_directory, \
-            paging_align_to_lower_page(elf_virt_base(ef)),\
-            elf_phys_base(ef), paging_align_address(elf_phys_end(ef)),\
-            PAGING_IS_PRESENT | PAGING_ACCESS_FROM_ALL | PAGING_IS_WRITABLE);
-
+    elf_header *eh = elf_header_get(ef);
+    elf32_phdr *phdrs = elf_pheader(eh);
+    for (int i = 0; i < eh->e_phnum; i++) {
+        elf32_phdr *phdr = &phdrs[i];
+        int flags = PAGING_IS_PRESENT | PAGING_ACCESS_FROM_ALL;
+        void *phdr_phys_address = elf_phdr_phys_address(ef, phdr);
+        if (phdr->p_flags & PF_W) {
+            flags |= PAGING_IS_WRITABLE;
+        }
+        
+        res = paging_map_to(process->task->page_directory, \
+                paging_align_to_lower_page((void *)phdr->p_vaddr),\
+                paging_align_to_lower_page(phdr_phys_address),\
+                paging_align_address(phdr_phys_address+phdr->p_filesz), flags);
+    }
     return res;
 }
 

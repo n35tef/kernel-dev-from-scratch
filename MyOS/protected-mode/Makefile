@@ -8,7 +8,8 @@ FILES := ./build/kernel.asm.o ./build/kernel.o ./build/idt/idt.asm.o \
 		./build/task/task.o ./build/task/process.o ./build/task/task.asm.o \
 		./build/isr80h/isr80h.o ./build/isr80h/misc.o ./build/isr80h/ioisr.o \
 		./build/keyboard/keyboard.o ./build/keyboard/classic.o \
-		./build/loader/formats/elf.o ./build/loader/formats/elfloader.o
+		./build/loader/formats/elf.o ./build/loader/formats/elfloader.o \
+		./build/isr80h/isrheap.o 
 INCLUDES := -I./src -I./src/idt -I./src/memory -I./src/io -I./src/memory/heap \
 		-I./src/memory/paging -I./src/disk -I./src/string -I./src/fs \
 		-I./src/fs/fat -I./src/gdt -I./src/task -I./src/isr80h -I./src/keyboard \
@@ -52,6 +53,9 @@ all: ./bin/boot.bin ./bin/kernel.bin user_programs
 
 ./build/isr80h/isr80h.o: ./src/isr80h/isr80h.c
 		i686-elf-gcc $(INCLUDES) $(FLAGS) -c ./src/isr80h/isr80h.c -o ./build/isr80h/isr80h.o
+
+./build/isr80h/isrheap.o: ./src/isr80h/isrheap.c
+		i686-elf-gcc $(INCLUDES) $(FLAGS) -c ./src/isr80h/isrheap.c -o ./build/isr80h/isrheap.o
 
 ./build/isr80h/misc.o: ./src/isr80h/misc.c
 		i686-elf-gcc $(INCLUDES) $(FLAGS) -c ./src/isr80h/misc.c -o ./build/isr80h/misc.o
@@ -137,12 +141,14 @@ all: ./bin/boot.bin ./bin/kernel.bin user_programs
 		-o ./build/fs/fat/fat16.o
 
 user_programs:
+	cd ./programs/stdlib && $(MAKE) all
 	cd ./programs/blank && $(MAKE) all
 
 programs_clean:
+	cd ./programs/stdlib && $(MAKE) clean
 	cd ./programs/blank && $(MAKE) clean
 
-clean:
+clean: programs_clean
 	rm -rf ./bin/*.bin
 	rm -rf ./build/kernelfull.o
 	rm -rf ${FILES}

@@ -1,0 +1,49 @@
+[BITS 32]
+
+section .asm
+
+global print:function
+global getkey:function
+global myos_malloc:function
+global myos_free:function
+
+; void print(const char *msg)
+print:
+    push ebp
+    mov ebp, esp
+    push dword[ebp+8]
+    mov eax, 1 ; print command
+    int 0x80
+    add esp, 4
+    pop ebp
+    ret
+
+; int getkey()
+getkey:
+    push ebp
+    mov ebp, esp
+    mov eax, 2 ; getkey command
+    int 0x80
+    pop ebp
+    ret
+
+; void *myos_malloc(size_t size)
+myos_malloc:
+    push ebp
+    mov ebp, esp
+    mov eax, 4 ; command malloc
+    push dword[ebp+8]
+    int 0x80
+    add esp, 4
+    pop ebp
+    ret
+
+myos_free:
+    push ebp
+    mov ebp, esp
+    mov eax, 5; command free
+    push dword[ebp+8]
+    int 0x80
+    add esp, 4
+    pop ebp
+    ret

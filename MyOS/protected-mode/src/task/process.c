@@ -37,6 +37,50 @@ int process_switch(struct process *process)
     return 0;
 }
 
+static int process_find_free_allocation_index(struct process *process)
+{
+    for (int i = 0; i < MYOS_MAX_PGM_ALLOCATIONS; i++) {
+        if (process->allocations[i] == 0)
+            return i;
+    }
+
+    return -ENOMEM;
+}
+
+void *process_malloc(struct process *process, size_t size)
+{
+    void *ptr = kzalloc(size);
+    if (!ptr)
+        return 0;
+    
+    int index = process_find_free_allocation_index(process);
+    if (index < 0)
+        return 0;
+    process->allocations[index] = ptr;
+    return ptr;
+}
+
+static int process_is_proc_ptr(struct process *process, void *ptr)
+{
+    for (int i=0; i < MYOS_MAX_PGM_ALLOCATIONS; i++) {
+        if (process->allocations[i] == ptr) {
+            process->allocations[i] = 0;
+            return i;
+        }
+    }
+    return -1;
+}
+
+void process_free(struct process *process, void *ptr)
+{
+    int alloc_idx = process_is_proc_ptr(process, ptr);
+    // allocation ptr from different process, skip
+    if (alloc_idx < 0)
+        return;
+    kfree(ptr);
+    
+}
+
 static int process_load_binary(const char *filename, struct process *process)
 {
     int res = 0;

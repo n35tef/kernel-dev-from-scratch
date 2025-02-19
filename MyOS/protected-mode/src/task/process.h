@@ -2,6 +2,7 @@
 #define PROCESS_H
 
 #include <stdint.h>
+#include <stdbool.h>
 #include "config.h"
 #include "task.h"
 #include "elfloader.h"
@@ -44,5 +45,8 @@ int process_load_for_slot(const char *filename, struct process **process, int pr
 int process_load_switch(const char *filename, struct process **process);
 struct process *process_get_current();
 struct process *process_get(int index);
+
+void *process_malloc(struct process *process, size_t size);
+void process_free(struct process *process, void *ptr);
 
 #endif

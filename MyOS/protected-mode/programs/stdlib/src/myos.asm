@@ -4,8 +4,10 @@ section .asm
 
 global print:function
 global getkey:function
+global myos_putchar:function
 global myos_malloc:function
 global myos_free:function
+
 
 ; void print(const char *msg)
 print:
@@ -24,6 +26,16 @@ getkey:
     mov ebp, esp
     mov eax, 2 ; getkey command
     int 0x80
+    pop ebp
+    ret
+
+myos_putchar:
+    push ebp
+    mov ebp, esp
+    mov eax, 3 ; putchar command
+    push dword[ebp+8]
+    int 0x80
+    add esp, 4
     pop ebp
     ret
 

@@ -1,6 +1,6 @@
-FILES=./build/start.o ./build/myos.o ./build/stdlib.o
+FILES=./build/start.o ./build/myos.o ./build/stdlib.o ./build/stdio.o
 INCLUDES=-I./src
-FLAGS=-ggdb3
+FLAGS=-ggdb3 -nostdlib
 
 all: $(FILES)
 	i686-elf-ld -m elf_i386 -relocatable $(FILES) -o ./stdlib.elf
@@ -13,6 +13,9 @@ all: $(FILES)
 
 ./build/stdlib.o: ./src/stdlib.c
 	i686-elf-gcc $(INCLUDES) $(FLAGS) -std=gnu99 -c ./src/stdlib.c -o ./build/stdlib.o
+
+./build/stdio.o: ./src/stdio.c
+	i686-elf-gcc $(INCLUDES) $(FLAGS) -std=gnu99 -c ./src/stdio.c -o ./build/stdio.o
 
 clean:
 	rm -rf ./build/*

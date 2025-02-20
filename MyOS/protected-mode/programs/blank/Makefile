@@ -1,7 +1,7 @@
 FILES=./build/blank.o
 INCLUDES=-I../stdlib/src/ -I./
 LIBS=../stdlib/stdlib.elf
-FLAGS=-ggdb3
+FLAGS=-ggdb3 -nostdlib
 
 all: $(FILES)
 	i686-elf-gcc -g -T ./linker.ld -o ./build/blank.elf $(INCLUDES) -ffreestanding -O0 -nostdlib \

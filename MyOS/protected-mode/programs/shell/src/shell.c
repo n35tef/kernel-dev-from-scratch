@@ -10,7 +10,8 @@ int main(int argc, char **argv)
         print("> ");
         char buf[1024];
         myos_terminal_readline(buf, sizeof(buf), true);
-        myos_process_load_start(buf);
+        print("\n");
+        myos_system_run(buf);
         print("\n");
     }
     return 0;

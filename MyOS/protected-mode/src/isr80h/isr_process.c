@@ -30,7 +30,29 @@ err:
 
 void *isr80h_command7_invoke_system_cmd(struct interrupt_frame *frame)
 {
+    command_arg_t *args = task_virt_to_phys_addr(task_get_current(), \
+            task_get_stack_item(task_get_current(), 0));
+    if (!args || (strlen(args[0].arg) == 0))
+        return 0;
+    command_arg_t *root_cmd_arg = &args[0];
+    const char *pgm_name = root_cmd_arg->arg;
+    char path[MYOS_MAX_PATH] = {0};
+    strcpy(path, "0:/");
+    strcpy(path+3, pgm_name);
+    
+    struct process *process = 0;
+    int res = process_load_switch(path, &process);
+    if (res < 0)
+        return 0;
+
+    process_inject_args(process, root_cmd_arg);
+    if (res < 0)
+        return 0;
+    task_switch(process->task);
+    task_return(&process->task->registers);
+
     return 0;
+
 }
 
 void *isr80h_command8_get_program_args(struct interrupt_frame *frame)

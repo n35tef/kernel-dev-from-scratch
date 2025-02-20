@@ -5,7 +5,7 @@ command_arg_t *myos_parse_command(const char *command, int max)
 {
     command_arg_t *root_command = 0;
     char scommand[1024];
-    if (max >= (int)sizeof(scommand))
+    if (max > (int)sizeof(scommand))
         return 0;
     strcpy(scommand, command);
     char *token = strtok(scommand, " ");
@@ -61,4 +61,15 @@ void myos_terminal_readline(char *out, int max, bool output_while_typing)
     }
     out[i] = 0x00;
 
+}
+
+int myos_system_run(const char *cmd)
+{
+    char buf[1024];
+    strcpy(buf, cmd);
+    // root command argument
+    command_arg_t *rca = myos_parse_command(buf, sizeof(buf));
+    if(!rca)
+        return -1;
+    return myos_system(rca);
 }

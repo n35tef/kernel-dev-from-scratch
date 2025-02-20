@@ -48,6 +48,8 @@ int task_page_task(struct task *task);
 
 void task_run_first_ever_task();
 
+void *task_virt_to_phys_addr(struct task *task, void *virt);
+
 void restore_general_purpose_registers(struct registers *registers);
 void task_return(struct registers *regs);
 void user_registers();

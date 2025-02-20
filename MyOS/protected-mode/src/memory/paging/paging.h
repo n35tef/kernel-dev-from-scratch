@@ -31,6 +31,8 @@ void paging_free_4gb(struct paging_4gb_chunk *chunk);
 int paging_set(uint32_t *directory, void *virt_addr, uint32_t val);
 uint32_t paging_get(uint32_t *dir, void *virt);
 
+void *paging_get_phys_addr(uint32_t *dir, void *virt);
+
 bool paging_is_aligned(void *addr);
 void *paging_align_address(void *ptr);
 void *paging_align_to_lower_page(void *addr);

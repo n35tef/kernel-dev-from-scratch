@@ -27,3 +27,18 @@ void *isr80h_command6_process_load_start(struct interrupt_frame *frame)
 err:
     return 0;
 }
+
+void *isr80h_command7_invoke_system_cmd(struct interrupt_frame *frame)
+{
+    return 0;
+}
+
+void *isr80h_command8_get_program_args(struct interrupt_frame *frame)
+{
+    struct process *process = task_get_current()->process;
+    process_args_t *args = task_virt_to_phys_addr(task_get_current(), \
+        task_get_stack_item(task_get_current(), 0));
+
+    process_get_args(process, &args->argc, &args->argv);
+    return 0;
+}

@@ -8,6 +8,7 @@ global myos_putchar:function
 global myos_malloc:function
 global myos_free:function
 global myos_process_load_start:function
+global myos_process_get_args:function
 
 
 ; void print(const char *msg)
@@ -65,6 +66,17 @@ myos_process_load_start:
     push ebp
     mov ebp, esp
     mov eax, 6; command process load start
+    push dword[ebp+8]
+    int 0x80
+    add esp, 4
+    pop ebp
+    ret
+
+; void myos_process_get_args(process_args_t *args)
+myos_process_get_args:
+    push ebp
+    mov ebp, esp
+    mov eax, 8; command get args
     push dword[ebp+8]
     int 0x80
     add esp, 4

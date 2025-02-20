@@ -18,6 +18,17 @@ struct process_allocation
     size_t size;
 };
 
+typedef struct command_arg
+{
+    char arg[512];
+    struct command_arg *next;
+} command_arg_t;
+
+typedef struct {
+    int argc;
+    char **argv;
+} process_args_t;
+
 struct process
 {
     uint16_t id;
@@ -42,6 +53,8 @@ struct process
         int head;
         int tail;
     } keyboard;
+
+    process_args_t arguments;
 };
 
 
@@ -51,6 +64,8 @@ int process_load_for_slot(const char *filename, struct process **process, int pr
 int process_load_switch(const char *filename, struct process **process);
 struct process *process_get_current();
 struct process *process_get(int index);
+void process_get_args(struct process *process, int *argc, char **argv[]);
+int process_inject_args(struct process *process, command_arg_t *root_arg);
 
 void *process_malloc(struct process *process, size_t size);
 void process_free(struct process *process, void *ptr);

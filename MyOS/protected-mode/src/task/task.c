@@ -190,3 +190,8 @@ void *task_get_stack_item(struct task *task, int index)
     kernel_page();
     return result;
 }
+
+void *task_virt_to_phys_addr(struct task *task, void *virt)
+{
+    return paging_get_phys_addr(task->page_directory->directory_entry, virt);
+}

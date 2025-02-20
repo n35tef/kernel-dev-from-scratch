@@ -70,6 +70,48 @@ err:
     return 0;
 }
 
+void process_get_args(struct process *process, int *argc, char **argv[])
+{
+    *argc = process->arguments.argc;
+    *argv = process->arguments.argv;
+}
+
+int process_count_command_args(command_arg_t *ra)
+{
+    command_arg_t *curr = ra;
+    int i = 0;
+    while(curr) {
+        curr = curr->next;
+        ++i;
+    }
+    return i;
+}
+
+int process_inject_args(struct process *process, command_arg_t *root_arg)
+{
+    int res = 0;
+    command_arg_t *current = root_arg;
+    int i = 0;
+    int argc = process_count_command_args(root_arg);
+    if (argc == 0)
+        return -EIO;
+    char **argv = process_malloc(process, sizeof(const char *) * argc);
+    if (!argv)
+        return -ENOMEM;
+    while(current) {
+        char *arg_str = process_malloc(process, sizeof(current->arg));
+        if (!arg_str)
+            return -ENOMEM;
+        strcpy(arg_str, current->arg);
+        argv[i] = arg_str;
+        current = current->next;
+        i++;
+    }
+    process->arguments.argc = argc;
+    process->arguments.argv = argv;
+
+    return res;
+}
 void process_free(struct process *process, void *ptr)
 {
     int i = 0;

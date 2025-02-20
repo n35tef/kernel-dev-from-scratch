@@ -46,6 +46,16 @@ void keyboard_backspace(struct process *process)
     process->keyboard.buffer[real_index] = 0x00;
 }
 
+void keyboard_set_capslock(struct keyboard *kb, int state)
+{
+    kb->capslock_state = state;
+}
+
+int keyboard_get_capslock(struct keyboard *kb)
+{
+    return kb->capslock_state;
+}
+
 void keyboard_push(char c)
 {
     struct process * process = process_get_current();

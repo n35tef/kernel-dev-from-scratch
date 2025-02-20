@@ -5,7 +5,7 @@
 #include "kheap.h"
 #include "process.h"
 #include "idt.h"
-#include "string.h"
+#include "myos_string.h"
 
 // Current running task
 struct task *current_task = 0;

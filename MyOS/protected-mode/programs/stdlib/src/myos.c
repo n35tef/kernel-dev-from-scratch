@@ -19,7 +19,7 @@ void myos_terminal_readline(char *out, int max, bool output_while_typing)
             break; // carriage return
         if (output_while_typing)
             myos_putchar(key);
-        if (key == 0x08 && i >= i) {
+        if ((key == 0x08) && (i >= 1)) {
             out[i-1] = 0x00;
             i -= 2;
             continue;

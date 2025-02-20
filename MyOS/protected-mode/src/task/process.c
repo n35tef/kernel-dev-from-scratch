@@ -6,7 +6,7 @@
 #include "kheap.h"
 #include "file.h"
 #include "paging.h"
-#include "string.h"
+#include "myos_string.h"
 #include "elfloader.h"
 #include "kernel.h"
 

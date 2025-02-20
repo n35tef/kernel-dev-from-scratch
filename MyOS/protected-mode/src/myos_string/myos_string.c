@@ -1,4 +1,4 @@
-#include "string.h"
+#include "myos_string.h"
 
 size_t strlen(const char * str)
 {

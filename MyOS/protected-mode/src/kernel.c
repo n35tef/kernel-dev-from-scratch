@@ -3,7 +3,7 @@
 #include "kernel.h"
 #include "kheap.h"
 #include "idt.h"
-#include "string.h"
+#include "myos_string.h"
 #include "io.h"
 #include "paging.h"
 #include "disk.h"

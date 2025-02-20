@@ -3,7 +3,7 @@
 #include "status.h"
 #include "config.h"
 #include "process.h"
-#include "string.h"
+#include "myos_string.h"
 
 void *isr80h_command6_process_load_start(struct interrupt_frame *frame)
 {

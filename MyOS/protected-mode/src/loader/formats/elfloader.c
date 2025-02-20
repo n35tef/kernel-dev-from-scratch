@@ -4,7 +4,7 @@
 #include "status.h"
 #include "memory.h"
 #include "kheap.h"
-#include "string.h"
+#include "myos_string.h"
 #include "paging.h"
 #include "kernel.h"
 #include "config.h"

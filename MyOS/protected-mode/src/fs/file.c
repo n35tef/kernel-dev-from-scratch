@@ -6,7 +6,7 @@
 #include "kernel.h"
 #include "fat16.h"
 #include "disk.h"
-#include "string.h"
+#include "myos_string.h"
 
 struct filesystem *filesystems[MYOS_MAX_FILESYSTEMS];
 struct file_descriptor *file_descriptors[MYOS_MAX_FILE_DESCRIPTORS];

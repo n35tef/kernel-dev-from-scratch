@@ -1,6 +1,6 @@
 #include "pparser.h"
 #include "kernel.h"
-#include "string.h"
+#include "myos_string.h"
 #include "kheap.h"
 #include "memory.h"
 #include "status.h"

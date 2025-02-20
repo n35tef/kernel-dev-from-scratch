@@ -1,5 +1,5 @@
 #include "fat16.h"
-#include "string.h"
+#include "myos_string.h"
 #include "status.h"
 #include <stdint.h>
 #include "disk.h"

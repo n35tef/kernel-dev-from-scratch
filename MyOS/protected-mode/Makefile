@@ -2,7 +2,7 @@ FILES := ./build/kernel.asm.o ./build/kernel.o ./build/idt/idt.asm.o \
 		./build/idt/idt.o ./build/memory/memory.o ./build/io/io.asm.o \
 		./build/memory/heap/heap.o ./build/memory/heap/kheap.o \
 		./build/memory/paging/paging.o ./build/memory/paging/paging.asm.o \
-		./build/disk/disk.o ./build/string/string.o ./build/fs/pparser.o \
+		./build/disk/disk.o ./build/myos_string/myos_string.o ./build/fs/pparser.o \
 		./build/disk/streamer.o ./build/fs/file.o ./build/fs/fat/fat16.o \
 		./build/gdt/gdt.asm.o ./build/gdt/gdt.o ./build/task/tss.asm.o \
 		./build/task/task.o ./build/task/process.o ./build/task/task.asm.o \
@@ -11,7 +11,7 @@ FILES := ./build/kernel.asm.o ./build/kernel.o ./build/idt/idt.asm.o \
 		./build/loader/formats/elf.o ./build/loader/formats/elfloader.o \
 		./build/isr80h/isrheap.o  ./build/isr80h/isr_process.o
 INCLUDES := -I./src -I./src/idt -I./src/memory -I./src/io -I./src/memory/heap \
-		-I./src/memory/paging -I./src/disk -I./src/string -I./src/fs \
+		-I./src/memory/paging -I./src/disk -I./src/myos_string -I./src/fs \
 		-I./src/fs/fat -I./src/gdt -I./src/task -I./src/isr80h -I./src/keyboard \
 		-I./src/loader/formats
 FLAGS := -ggdb3 -ffreestanding -falign-jumps -falign-functions -falign-labels \
@@ -120,9 +120,9 @@ all: ./bin/boot.bin ./bin/kernel.bin user_programs
 		i686-elf-gcc $(INCLUDES) $(FLAGS) -c ./src/disk/streamer.c \
 		-o ./build/disk/streamer.o
 
-./build/string/string.o: ./src/string/string.c
-		i686-elf-gcc $(INCLUDES) $(FLAGS) -c ./src/string/string.c \
-		-o ./build/string/string.o
+./build/myos_string/myos_string.o: ./src/myos_string/myos_string.c
+		i686-elf-gcc $(INCLUDES) $(FLAGS) -c ./src/myos_string/myos_string.c \
+		-o ./build/myos_string/myos_string.o
 
 ./build/keyboard/keyboard.o: ./src/keyboard/keyboard.c
 		i686-elf-gcc $(INCLUDES) $(FLAGS) -c ./src/keyboard/keyboard.c \

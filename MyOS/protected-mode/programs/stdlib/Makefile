@@ -1,4 +1,5 @@
-FILES=./build/start.o ./build/myos.o ./build/stdlib.o ./build/stdio.o
+FILES=./build/start.o ./build/myos.asm.o ./build/stdlib.o \
+		./build/stdio.o ./build/myos.o
 INCLUDES=-I./src
 FLAGS=-ggdb3 -nostdlib
 
@@ -8,8 +9,11 @@ all: $(FILES)
 ./build/start.o: ./src/start.asm
 	nasm -f elf ./src/start.asm -o ./build/start.o
 
-./build/myos.o: ./src/myos.asm
-	nasm -f elf ./src/myos.asm -o ./build/myos.o
+./build/myos.asm.o: ./src/myos.asm
+	nasm -f elf ./src/myos.asm -o ./build/myos.asm.o
+
+./build/myos.o: ./src/myos.c
+	i686-elf-gcc $(INCLUDES) $(FLAGS) -std=gnu99 -c ./src/myos.c -o ./build/myos.o
 
 ./build/stdlib.o: ./src/stdlib.c
 	i686-elf-gcc $(INCLUDES) $(FLAGS) -std=gnu99 -c ./src/stdlib.c -o ./build/stdlib.o

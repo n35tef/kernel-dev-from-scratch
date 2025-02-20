@@ -3,7 +3,7 @@
 section .asm
 
 global print:function
-global getkey:function
+global myos_getkey:function
 global myos_putchar:function
 global myos_malloc:function
 global myos_free:function
@@ -21,7 +21,7 @@ print:
     ret
 
 ; int getkey()
-getkey:
+myos_getkey:
     push ebp
     mov ebp, esp
     mov eax, 2 ; getkey command

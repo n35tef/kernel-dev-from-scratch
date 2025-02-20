@@ -7,14 +7,18 @@ int main(int argc, char **argv)
     print("Hello itoa: ");
     print(itoa(3000));
     putchar('Z');
-    printf("printing number %i\n", 23456);
+    printf("\nprinting number %i\n", 23456);
     void *ptr = malloc(512);
     free(ptr);
-    if (ptr) ;
+    
+    char buf[1024];
+    myos_terminal_readline(buf, sizeof(buf), true);
+    print(buf);
 
+    //myos_getkey_block();
+    print("key was pressed\n");
     while(1) {
-        if (getkey() != 0)
-            print("key was pressed\n");
+            
     }
     return 0;
 }

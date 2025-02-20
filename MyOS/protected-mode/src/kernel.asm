@@ -18,17 +18,15 @@ _start:
   mov ss, ax
   mov ebp, 0x00200000
   mov esp, ebp
-
-  ; enable A20 line
-  in al, 0x92
-  or al, 2
-  out 0x92, al
   
   ; remap the master PIC
   mov al, 00010001b
   out 0x20, al ; tell master pic
   
   mov al, 0x20 ; interrupt 0x20 where master isr should start
+  out 0x21, al
+
+  mov al, 0x04; ICW3
   out 0x21, al
 
   mov al, 00000001b

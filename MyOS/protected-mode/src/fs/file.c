@@ -112,34 +112,51 @@ file_mode_t file_get_mode_by_string(const char *str)
 }
 int fopen(const char *filename, const char *mode_str)
 {
+    struct disk *disk = NULL;
+    file_mode_t mode = FILE_MODE_INVALID;
+    void *descriptor_private_data = NULL;
+    struct file_descriptor *desc = 0;
     struct path_root *root_path = pathparser_parse(filename, NULL);
     if (!root_path || !root_path->first)
-        return 0;
+        goto err;
 
-    struct disk *disk = disk_get(root_path->drive_no);
+    disk = disk_get(root_path->drive_no);
     if (!disk)
-        return 0;
+        goto err;
 
     if (!disk->filesystem)
-        return 0;
+        goto err;
 
-    file_mode_t mode = file_get_mode_by_string(mode_str);
+    mode = file_get_mode_by_string(mode_str);
     if (mode == FILE_MODE_INVALID)
-        return 0;
+        goto err;
 
-    void *descriptor_private_data = disk->filesystem->open(disk, root_path->first, mode);
+    descriptor_private_data = disk->filesystem->open(disk, root_path->first, mode);
     if (!descriptor_private_data)
-        return 0;
+        goto err;
     
-    struct file_descriptor *desc = 0;
     if (file_new_descriptor(&desc) < 0)
-        return 0;
+        goto err;
 
     desc->filesystem = disk->filesystem;
     desc->private = descriptor_private_data;
     desc->disk = disk;
 
     return desc->index;
+err:
+    if (root_path) {
+        pathparser_free(root_path);
+        root_path = NULL;
+    }
+    if (disk && descriptor_private_data) {
+        disk->filesystem->close(descriptor_private_data);
+        descriptor_private_data = NULL;
+    }
+    if (desc) {
+        file_free_descriptor(desc);
+        desc = NULL;
+    }
+    return 0;
 }
 
 int fread(void *ptr, uint32_t size, uint32_t nmemb, int fd)

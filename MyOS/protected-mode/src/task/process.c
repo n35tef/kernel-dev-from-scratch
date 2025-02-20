@@ -13,6 +13,7 @@
 struct process *current_process = 0;
 
 static struct process *processes[MYOS_MAX_PROCESSES] = {};
+int process_free_process(struct process* process);
 
 static void process_init(struct process *process)
 {
@@ -73,7 +74,8 @@ err:
 static int process_terminate_allocations(struct process *process)
 {
     for (int i = 0; i < MYOS_MAX_PGM_ALLOCATIONS; ++i) {
-        process_free(process, process->allocations[i].ptr);
+        if (process->allocations[i].ptr)
+            process_free(process, process->allocations[i].ptr);
     }
     return 0;
 }
@@ -82,7 +84,8 @@ int process_free_pgm_data(struct process *process)
 {
     switch(process->filetype) {
         case PROCESS_FILETYPE_BINARY:
-            kfree(process->ptr);
+            if (process->ptr)
+                kfree(process->ptr);
             break;
         case PROCESS_FILETYPE_ELF:
             elf_close(process->elf_file);
@@ -112,16 +115,41 @@ static void process_unlink(struct process *process)
         process_switch_to_any();
 }
 
-int process_terminate(struct process *process)
+int process_free_process(struct process* process)
 {
+    int res = 0;
     process_terminate_allocations(process);
-    int res = process_free_pgm_data(process);
-    if (res < 0)
-        goto err;
-    kfree(process->stack);
-    task_free(process->task);
+    process_free_pgm_data(process);
+
+    // Free the process stack memory.
+    if (process->stack)
+    {    
+        kfree(process->stack);
+        process->stack = NULL;
+    }
+    // Free the task
+    if (process->task)
+    {
+        task_free(process->task);
+        process->task = NULL;
+    }
+
+    kfree(process);
+
+out:
+    return res;
+}
+
+int process_terminate(struct process* process)
+{
+    // Unlink the process from the process array.
     process_unlink(process);
-err:
+    int res = process_free_process(process);
+    if (res < 0)
+    {
+        goto out;
+    }
+out:
     return res;
 }
 
@@ -326,9 +354,7 @@ int process_get_free_slot()
 int process_load_for_slot(const char *filename, struct process **process, int process_slot)
 {
     int res = 0;
-    struct task *task = 0;
     struct process *p;
-    void *program_stack_ptr = 0;
     if (process_get(process_slot) != 0)
         return -EISTKN;
 
@@ -343,27 +369,21 @@ int process_load_for_slot(const char *filename, struct process **process, int pr
         goto err;
     }
 
-    program_stack_ptr = kzalloc(MYOS_USER_PROGRAM_STACK_SIZE);
-    if (!program_stack_ptr) {
+    p->stack = kzalloc(MYOS_USER_PROGRAM_STACK_SIZE);
+    if (!p->stack) {
         res = -ENOMEM;
         goto err;
     }
     strcpy(p->filename, filename);
-    p->stack = program_stack_ptr;
     p->id = process_slot;
 
     // create a task
-    task = task_new(p);
-    if (task == NULL) {
-        res = -EIO;
+    p->task = task_new(p);
+    if (p->task == NULL)
         goto err;
-    }
-
-    p->task = task;
     res = process_map_memory(p);
     if (res < 0)
         goto err;
-
     *process = p;
 
     // Add the process to the array
@@ -371,9 +391,13 @@ int process_load_for_slot(const char *filename, struct process **process, int pr
 
 err:
     if (res != MYOS_ALL_OK) {
-        if(p && p->task)
+        if(p && p->task) {
             task_free(p->task);
-        // free the process data
+            process_free_process(p);
+            p = NULL;
+            *process = NULL;
+            res = -EIO;
+        }
     }
     return res;
 }

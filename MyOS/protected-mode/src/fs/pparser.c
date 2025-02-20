@@ -27,6 +27,8 @@ static int pathparser_get_drive_by_path(const char **path)
 static struct path_root *pathparser_create_root(int drive_no)
 {
     struct path_root *path_r = kzalloc(sizeof(struct path_root));
+    if (!path_r)
+        return 0;
     path_r->drive_no = drive_no;
     path_r->first = 0;
 
@@ -36,6 +38,8 @@ static struct path_root *pathparser_create_root(int drive_no)
 static const char *pathparser_get_path_part(const char **path)
 {
     char *result_path_part = kzalloc(MYOS_MAX_PATH);
+    if (!result_path_part)
+        return 0;
     int i = 0;
     while (**path != '/' && **path != 0) {
         result_path_part[i] = **path;
@@ -60,6 +64,10 @@ static struct path_part *pathparser_parse_path_part(struct path_part *last, cons
     if (!pp_string)
         return 0;
     struct path_part *part = kzalloc(sizeof(struct path_part));
+    if (!part) {
+        kfree((void *)pp_string);
+        return 0;
+    }
     part->part = pp_string;
     part->next = 0;
 
@@ -86,23 +94,34 @@ struct path_root *pathparser_parse(const char *path, const char *current_dir_pat
 {
     int res = 0;
     const char *tmp_path = path;
+    struct path_part *part = 0;
+    struct path_part *first_part = 0;
     struct path_root *path_root = 0;
+
     if (strlen(path) > MYOS_MAX_PATH)
-        return NULL;
+        goto err;
     res = pathparser_get_drive_by_path(&tmp_path);
     if (res < 0)
-        return NULL;
+        goto err;
     path_root = pathparser_create_root(res);
     if (!path_root)
-        return NULL;
-    struct path_part *first_part = pathparser_parse_path_part(NULL, &tmp_path);
+        goto err;
+    first_part = pathparser_parse_path_part(NULL, &tmp_path);
     if (!first_part)
-        return NULL;
+        goto err;
 
     path_root->first = first_part;
-    struct path_part *part = pathparser_parse_path_part(first_part, &tmp_path);
+    part = pathparser_parse_path_part(first_part, &tmp_path);
     while (part) {
         part = pathparser_parse_path_part(part, &tmp_path);
     }
     return path_root;
+err:
+    if (path_root) {
+        kfree(path_root);
+    }
+    if (first_part) {
+        kfree(first_part);
+    }
+    return NULL;
 }

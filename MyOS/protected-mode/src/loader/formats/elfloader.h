@@ -22,6 +22,10 @@ typedef struct
 int elf_load(const char *filename, elf_file **file_out);
 void elf_close(elf_file *elf_file);
 
+
+elf_file *elf_file_new();
+void elf_file_free(elf_file* file);
+
 void *elf_virt_base(elf_file *file);
 void *elf_virt_end(elf_file *file);
 void *elf_phys_base(elf_file *file);

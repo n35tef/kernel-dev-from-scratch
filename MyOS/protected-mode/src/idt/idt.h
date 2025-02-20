@@ -38,7 +38,7 @@ struct interrupt_frame
 
 
 typedef void *(*isr80h_command_p)(struct interrupt_frame *frame);
-typedef void (*interrupt_callback_fn_p)();
+typedef void (*interrupt_callback_fn_p)(struct interrupt_frame *frame);
 void isr80h_register_command(int command_id, isr80h_command_p command);
 int idt_register_interrupt_callback(int interrupt, interrupt_callback_fn_p cb);
 void idt_init();

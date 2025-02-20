@@ -194,23 +194,31 @@ int fat16_get_root_directory(struct disk *disk, struct fat_private *fat_private,
         total_sectors += 1;
     int total_items = fat16_get_total_items_for_directory(disk, root_dir_sector_pos);
     struct fat_directory_item *dir = kzalloc(root_dir_size);
-    if (!dir)
-        return -ENOMEM;
+    if (!dir) {
+        res = -ENOMEM;
+        goto err;
+    }
     struct disk_stream *stream = fat_private->directory_stream;
     if (diskstreamer_seek(stream, fat16_sector_to_abs_pos(disk, root_dir_sector_pos))\
-            != MYOS_ALL_OK)
-        return -EIO;
+            != MYOS_ALL_OK) {
+        res = -EIO;
+        goto err;
+    }
 
-    if (diskstreamer_read(stream, dir, root_dir_size) != MYOS_ALL_OK)
-        return -EIO;
+    if (diskstreamer_read(stream, dir, root_dir_size) != MYOS_ALL_OK) {
+        res = -EIO;
+        goto err;
+    }
 
     directory->item = dir;
     directory->total = total_items;
     directory->sector_pos = root_dir_sector_pos;
-    directory->ending_sector_pos = root_dir_sector_pos + \
-            (root_dir_size / disk->sector_size);
+    directory->ending_sector_pos = root_dir_sector_pos + total_sectors;
 
 
+    return res;
+err:
+    kfree(dir);
     return res;
 }
 
@@ -323,7 +331,7 @@ static int fat16_get_fat_entry(struct disk *disk, int cluster)
         goto err;
     uint32_t fat_table_position = fat16_get_first_fat_sector(private) \
             * disk->sector_size;
-    res = diskstreamer_seek(stream, fat_table_position * \
+    res = diskstreamer_seek(stream, fat_table_position + \
             (cluster * MYOS_FAT16_FAT_ENTRY_SIZE));
     if (res < 0)
         goto err;
@@ -348,7 +356,7 @@ static int fat16_get_cluster_for_offset(struct disk *disk, int starting_cluster,
     int clusters_ahead = offset / size_of_cluster_bytes;
     for (int i = 0; i < clusters_ahead; i++) {
         int entry = fat16_get_fat_entry(disk, cluster_to_use);
-        if (entry == 0xFF8 || entry == 0xFFF) {
+        if (entry == 0xFFF8 || entry == 0xFFFF) {
             // the last entry in the file
             res = -EIO;
             goto err;
@@ -473,6 +481,7 @@ struct fat_item *fat16_new_fat_item_for_directory_item(struct disk *disk, \
     if (item->attribute & FAT_FILE_SUBDIRECTORY) {
         f_item->directory = fat16_load_fat_directory(disk, item);
         f_item->type = FAT_ITEM_TYPE_DIRECTORY;
+        return f_item;
     }
     f_item->type = FAT_ITEM_TYPE_FILE;
     f_item->item = fat16_clone_directory_item(item, sizeof(struct fat_directory_item));
@@ -558,6 +567,7 @@ int fat16_read(struct disk *disk, void *descriptor, uint32_t size, uint32_t nmem
         out_ptr += size;
         offset += size;
     }
+    fat_desc->pos = offset;
     res = nmemb;
 
     return res;

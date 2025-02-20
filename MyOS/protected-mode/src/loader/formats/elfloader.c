@@ -107,7 +107,9 @@ int elf_validate_loaded(elf_header *header)
     bool magic_ok =  elf_valid_signature(header);
     bool class_ok = elf_valid_class(header);
     bool has_pgm_header = elf_has_program_header(header);
-    return magic_ok && class_ok && has_pgm_header ? MYOS_ALL_OK : -EINVARG;
+    bool is_executable = elf_is_executable(header);
+    return (magic_ok && class_ok && has_pgm_header && is_executable) ? \
+            MYOS_ALL_OK : -EINVARG;
 }
 
 int elf_process_phdr_pt_load(elf_file *elf_file, elf32_phdr *phdr)
@@ -169,9 +171,22 @@ out:
     return res;
 }
 
+elf_file* elf_file_new()
+{
+    return (elf_file*)kzalloc(sizeof(elf_file));
+}
+
+void elf_file_free(elf_file* ef)
+{
+    if (ef->elf_memory) {
+        kfree(ef->elf_memory);
+    }
+    kfree(ef);
+}
+
 int elf_load(const char *filename, elf_file **file_out)
 {
-    elf_file *ef = kzalloc(sizeof(elf_file));
+    elf_file *ef = elf_file_new();
     int fd = 0;
     int res = fopen(filename, "r");
     if (res <= 0) {
@@ -196,6 +211,8 @@ int elf_load(const char *filename, elf_file **file_out)
     }
     *file_out = ef;
 out:
+    if(res < 0)
+        elf_file_free(ef);
     fclose(fd);
     return res;
 }

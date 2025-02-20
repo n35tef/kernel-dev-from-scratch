@@ -174,20 +174,26 @@ int elf_load(const char *filename, elf_file **file_out)
     elf_file *ef = kzalloc(sizeof(elf_file));
     int fd = 0;
     int res = fopen(filename, "r");
-    if (res <= 0)
+    if (res <= 0) {
+        res = -EIO;
         goto out;
+    }
     fd = res;
     struct file_stat stat;
     res = fstat(fd, &stat);
-    if (res < 0)
+    if (res < 0) {
+        // res = -EIO;
         goto out;
+    }
     ef->elf_memory = kzalloc(stat.filesize);
     res = fread(ef->elf_memory, stat.filesize, 1, fd);
     if (res < 0)
         goto out;
     res = elf_process_loaded(ef);
-    if (res < 0)
+    if (res < 0) {
+        // res = -EIO;
         goto out;
+    }
     *file_out = ef;
 out:
     fclose(fd);

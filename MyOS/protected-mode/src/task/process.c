@@ -40,7 +40,7 @@ int process_switch(struct process *process)
 static int process_find_free_allocation_index(struct process *process)
 {
     for (int i = 0; i < MYOS_MAX_PGM_ALLOCATIONS; i++) {
-        if (process->allocations[i] == 0)
+        if (process->allocations[i].ptr == 0)
             return i;
     }
 
@@ -51,32 +51,45 @@ void *process_malloc(struct process *process, size_t size)
 {
     void *ptr = kzalloc(size);
     if (!ptr)
-        return 0;
+        goto err;
     
     int index = process_find_free_allocation_index(process);
     if (index < 0)
-        return 0;
-    process->allocations[index] = ptr;
+        goto err;
+    int res = paging_map_to(process->task->page_directory, ptr, ptr, \
+            paging_align_address(ptr+size),\
+            PAGING_IS_WRITABLE | PAGING_IS_PRESENT | PAGING_ACCESS_FROM_ALL);
+    process->allocations[index].ptr = ptr;
+    process->allocations[index].size = size;
+    if (res < 0)
+        goto err;
     return ptr;
-}
-
-static int process_is_proc_ptr(struct process *process, void *ptr)
-{
-    for (int i=0; i < MYOS_MAX_PGM_ALLOCATIONS; i++) {
-        if (process->allocations[i] == ptr) {
-            process->allocations[i] = 0;
-            return i;
-        }
-    }
-    return -1;
+err:
+    if(ptr)
+        kfree(ptr);
+    return 0;
 }
 
 void process_free(struct process *process, void *ptr)
 {
-    int alloc_idx = process_is_proc_ptr(process, ptr);
+    int i = 0;
+    do {
+        if (process->allocations[i].ptr == ptr) {
+            break;
+        }
+    } while (++i < MYOS_MAX_PGM_ALLOCATIONS);
     // allocation ptr from different process, skip
-    if (alloc_idx < 0)
+    if (i == MYOS_MAX_PGM_ALLOCATIONS)
         return;
+
+    struct process_allocation *alloc = &process->allocations[i];
+    int res = paging_map_to(process->task->page_directory, alloc->ptr, alloc->ptr, \
+    paging_align_address(alloc->ptr+alloc->size), 0x00);
+    if (res < 0)
+        return;
+    alloc->ptr = 0;
+    alloc->size = 0;
+
     kfree(ptr);
     
 }

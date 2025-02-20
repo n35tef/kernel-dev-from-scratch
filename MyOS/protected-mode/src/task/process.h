@@ -12,13 +12,19 @@
 
 typedef unsigned char process_file_t;
 
+struct process_allocation
+{
+    void *ptr;
+    size_t size;
+};
+
 struct process
 {
     uint16_t id;
     char filename[MYOS_MAX_PATH];
     struct task *task;
     // malloc allocations of the process
-    void *allocations[MYOS_MAX_PGM_ALLOCATIONS];
+    struct process_allocation allocations[MYOS_MAX_PGM_ALLOCATIONS];
     process_file_t filetype;
     // physical pointer to the process memory
     union {

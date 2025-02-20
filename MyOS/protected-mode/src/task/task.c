@@ -26,6 +26,15 @@ struct task *task_get_next()
     return current_task->next;
 }
 
+void task_next()
+{
+    struct task *next = task_get_next();
+    if (!next)
+        panic("No more tasks");
+    task_switch(next);
+    task_return(&next->registers);
+}
+
 static void task_list_remove(struct task *task)
 {
     if (task->prev)

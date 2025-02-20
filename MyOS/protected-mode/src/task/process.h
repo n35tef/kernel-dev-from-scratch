@@ -66,6 +66,7 @@ struct process *process_get_current();
 struct process *process_get(int index);
 void process_get_args(struct process *process, int *argc, char **argv[]);
 int process_inject_args(struct process *process, command_arg_t *root_arg);
+int process_terminate(struct process *process);
 
 void *process_malloc(struct process *process, size_t size);
 void process_free(struct process *process, void *ptr);

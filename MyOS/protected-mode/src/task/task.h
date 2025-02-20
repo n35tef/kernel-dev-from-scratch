@@ -45,6 +45,7 @@ struct task *task_new(struct process *process);
 int task_switch(struct task *task);
 int task_page();
 int task_page_task(struct task *task);
+void task_next();
 
 void task_run_first_ever_task();
 

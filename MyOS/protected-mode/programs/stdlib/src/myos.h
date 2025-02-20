@@ -16,6 +16,7 @@ typedef struct {
 } process_args_t;
 
 void print(const char *msg);
+void myos_exit();
 int myos_getkey();
 int myos_getkey_block();
 void myos_putchar(char c);

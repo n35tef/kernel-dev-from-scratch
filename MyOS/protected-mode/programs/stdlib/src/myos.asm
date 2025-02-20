@@ -2,6 +2,8 @@
 
 section .asm
 
+
+global myos_exit:function
 global print:function
 global myos_getkey:function
 global myos_putchar:function
@@ -11,6 +13,15 @@ global myos_process_load_start:function
 global myos_system:function
 global myos_process_get_args:function
 
+
+; void myos_exit();
+myos_exit:
+    push ebp
+    mov ebp, esp
+    mov eax, 0 ; getkey command
+    int 0x80
+    pop ebp
+    ret
 
 ; void print(const char *msg)
 print:

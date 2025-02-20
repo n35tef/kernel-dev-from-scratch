@@ -5,6 +5,14 @@
 #include "process.h"
 #include "myos_string.h"
 
+void *isr80h_command0_exit(struct interrupt_frame *frame)
+{
+    struct process *process = task_get_current()->process;
+    process_terminate(process);
+    task_next();
+    return 0;
+}
+
 void *isr80h_command6_process_load_start(struct interrupt_frame *frame)
 {
     void *filename_user_ptr = task_get_stack_item(task_get_current(), 0);

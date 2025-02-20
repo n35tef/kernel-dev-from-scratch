@@ -4,9 +4,11 @@ section .asm
 
 global _start
 extern c_start
+extern myos_exit
 
 _start:
     call c_start
+    call myos_exit
     ret
 ; _loop:
 

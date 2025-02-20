@@ -6,7 +6,7 @@ FILES := ./build/kernel.asm.o ./build/kernel.o ./build/idt/idt.asm.o \
 		./build/disk/streamer.o ./build/fs/file.o ./build/fs/fat/fat16.o \
 		./build/gdt/gdt.asm.o ./build/gdt/gdt.o ./build/task/tss.asm.o \
 		./build/task/task.o ./build/task/process.o ./build/task/task.asm.o \
-		./build/isr80h/isr80h.o ./build/isr80h/misc.o ./build/isr80h/ioisr.o \
+		./build/isr80h/isr80h.o ./build/isr80h/ioisr.o \
 		./build/keyboard/keyboard.o ./build/keyboard/classic.o \
 		./build/loader/formats/elf.o ./build/loader/formats/elfloader.o \
 		./build/isr80h/isrheap.o  ./build/isr80h/isr_process.o
@@ -60,9 +60,6 @@ all: ./bin/boot.bin ./bin/kernel.bin user_programs
 
 ./build/isr80h/isrheap.o: ./src/isr80h/isrheap.c
 		i686-elf-gcc $(INCLUDES) $(FLAGS) -c ./src/isr80h/isrheap.c -o ./build/isr80h/isrheap.o
-
-./build/isr80h/misc.o: ./src/isr80h/misc.c
-		i686-elf-gcc $(INCLUDES) $(FLAGS) -c ./src/isr80h/misc.c -o ./build/isr80h/misc.o
 
 ./build/isr80h/ioisr.o: ./src/isr80h/ioisr.c
 		i686-elf-gcc $(INCLUDES) $(FLAGS) -c ./src/isr80h/ioisr.c -o ./build/isr80h/ioisr.o

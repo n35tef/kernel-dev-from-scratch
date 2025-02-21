@@ -1,26 +1,58 @@
-FILES := ./build/kernel.asm.o ./build/kernel.o ./build/idt/idt.asm.o \
-		./build/idt/idt.o ./build/memory/memory.o ./build/io/io.asm.o \
-		./build/memory/heap/heap.o ./build/memory/heap/kheap.o \
-		./build/memory/paging/paging.o ./build/memory/paging/paging.asm.o \
-		./build/disk/disk.o ./build/myos_string/myos_string.o ./build/fs/pparser.o \
-		./build/disk/streamer.o ./build/fs/file.o ./build/fs/fat/fat16.o \
-		./build/gdt/gdt.asm.o ./build/gdt/gdt.o ./build/task/tss.asm.o \
-		./build/task/task.o ./build/task/process.o ./build/task/task.asm.o \
-		./build/isr80h/isr80h.o ./build/isr80h/ioisr.o \
-		./build/keyboard/keyboard.o ./build/keyboard/classic.o \
-		./build/loader/formats/elf.o ./build/loader/formats/elfloader.o \
-		./build/isr80h/isrheap.o  ./build/isr80h/isr_process.o
-INCLUDES := -I./src -I./src/idt -I./src/memory -I./src/io -I./src/memory/heap \
-		-I./src/memory/paging -I./src/disk -I./src/myos_string -I./src/fs \
-		-I./src/fs/fat -I./src/gdt -I./src/task -I./src/isr80h -I./src/keyboard \
-		-I./src/loader/formats
+BIN := bin
+BUILD := build
+SRC := src
+
+ifeq ($(verbose),1)
+	VERBOSE :=
+	DEVNULL :=
+else
+	VERBOSE:= @
+	DEVNULL:= > /dev/null 2>&1
+endif
+
+DIRS := . idt io memory memory/heap memory/paging disk myos_string fs fs/fat \
+		gdt task isr80h keyboard loader/formats
+
 FLAGS := -ggdb3 -ffreestanding -falign-jumps -falign-functions -falign-labels \
 				-falign-loops -fstrength-reduce -fomit-frame-pointer \
 				-finline-functions -Wno-unused-function -fno-builtin \
 				-Werror -Wno-unused-label -Wno-cpp -Wno-unused-parameter \
-				-nostdlib -nostartfiles -nodefaultlibs -Wall -O0 -Iinc
+				-nostdlib -nostartfiles -nodefaultlibs -Wall -O0
 
-all: ./bin/boot.bin ./bin/kernel.bin user_programs
+SRCDIRS := $(foreach dir, $(DIRS), $(addprefix $(SRC)/, $(dir)))
+OBJDIRS := $(foreach dir, $(DIRS), $(addprefix $(BUILD)/, $(dir)))
+INCLUDES := $(foreach dir, $(SRCDIRS), $(addprefix -I, $(dir)))
+
+ASM_SRCS := $(foreach dir, $(SRCDIRS), $(wildcard $(dir)/*.asm))
+ASM_OBJS := $(subst $(SRC),$(BUILD), $(ASM_SRCS:.asm=.asm.o))
+
+C_SRCS := $(foreach dir, $(SRCDIRS), $(wildcard $(dir)/*.c))
+C_OBJS := $(subst $(SRC),$(BUILD),$(C_SRCS:.c=.o))
+
+define generateRulesC
+$(1)/%.o: $(2)/%.c
+	@echo Building $$@
+	$$(VERBOSE)i686-elf-gcc $$(FLAGS) $$(INCLUDES) -c $$< -o $$@
+endef
+define generateRulesAsm
+$(1)/%.asm.o: $(2)/%.asm
+	@echo Building $$@
+	$$(VERBOSE)nasm -f elf -g $$< -o $$@
+endef
+
+.PHONY: all clean dirs user_programs programs_clean
+
+./bin/kernel.bin: $(C_OBJS) $(ASM_OBJS)
+	@echo Building $@
+	$(VERBOSE)i686-elf-ld -g -relocatable $^ -o ./build/kernelfull.o
+	$(VERBOSE)i686-elf-gcc $(FLAGS) -T ./src/linker.ld -o ./bin/kernel.bin \
+			-ffreestanding -O0 -nostdlib ./build/kernelfull.o
+
+./bin/boot.bin : ./src/boot/boot.asm
+	@echo Building $@
+	$(VERBOSE)nasm -f bin ./src/boot/boot.asm -o ./bin/boot.bin
+
+all: dirs ./bin/boot.bin ./bin/kernel.bin user_programs
 	rm -rf .bin/os.bin
 	dd if=./bin/boot.bin >> ./bin/os.bin
 	dd if=./bin/kernel.bin >> ./bin/os.bin
@@ -31,127 +63,30 @@ all: ./bin/boot.bin ./bin/kernel.bin user_programs
 	sudo cp ./programs/blank/build/blank.elf /mnt/d
 	sudo cp ./programs/shell/build/shell.elf /mnt/d
 	sudo umount /mnt/d
+	@echo Done.
 
-./bin/kernel.bin: $(FILES)
-	i686-elf-ld -g -relocatable $(FILES) -o ./build/kernelfull.o
-	i686-elf-gcc $(FLAGS) -T ./src/linker.ld -o ./bin/kernel.bin \
-		-ffreestanding -O0 -nostdlib ./build/kernelfull.o
-
-./bin/boot.bin : ./src/boot/boot.asm
-	nasm -f bin ./src/boot/boot.asm -o ./bin/boot.bin
-
-./build/kernel.asm.o: ./src/kernel.asm
-	nasm -f elf -g ./src/kernel.asm -o ./build/kernel.asm.o
-
-./build/kernel.o: ./src/kernel.c
-		i686-elf-gcc $(INCLUDES) $(FLAGS) -c ./src/kernel.c -o ./build/kernel.o
-
-./build/idt/idt.asm.o: ./src/idt/idt.asm
-	nasm -f elf -g ./src/idt/idt.asm -o ./build/idt/idt.asm.o
-
-./build/idt/idt.o: ./src/idt/idt.c
-		i686-elf-gcc $(INCLUDES) $(FLAGS) -c ./src/idt/idt.c -o ./build/idt/idt.o
-
-./build/isr80h/isr80h.o: ./src/isr80h/isr80h.c
-		i686-elf-gcc $(INCLUDES) $(FLAGS) -c ./src/isr80h/isr80h.c -o ./build/isr80h/isr80h.o
-
-./build/isr80h/isr_process.o: ./src/isr80h/isr_process.c
-		i686-elf-gcc $(INCLUDES) $(FLAGS) -c ./src/isr80h/isr_process.c -o ./build/isr80h/isr_process.o
-
-./build/isr80h/isrheap.o: ./src/isr80h/isrheap.c
-		i686-elf-gcc $(INCLUDES) $(FLAGS) -c ./src/isr80h/isrheap.c -o ./build/isr80h/isrheap.o
-
-./build/isr80h/ioisr.o: ./src/isr80h/ioisr.c
-		i686-elf-gcc $(INCLUDES) $(FLAGS) -c ./src/isr80h/ioisr.c -o ./build/isr80h/ioisr.o
-
-./build/gdt/gdt.asm.o: ./src/gdt/gdt.asm
-	nasm -f elf -g ./src/gdt/gdt.asm -o ./build/gdt/gdt.asm.o
-./build/gdt/gdt.o: ./src/gdt/gdt.c
-		i686-elf-gcc $(INCLUDES) $(FLAGS) -c ./src/gdt/gdt.c -o ./build/gdt/gdt.o
-
-./build/memory/memory.o: ./src/memory/memory.c
-		i686-elf-gcc $(INCLUDES) $(FLAGS) -c ./src/memory/memory.c \
-		-o ./build/memory/memory.o
-
-./build/memory/heap/heap.o: ./src/memory/heap/heap.c
-		i686-elf-gcc $(INCLUDES) $(FLAGS) -c ./src/memory/heap/heap.c \
-		-o ./build/memory/heap/heap.o
-
-./build/memory/heap/kheap.o: ./src/memory/heap/kheap.c
-		i686-elf-gcc $(INCLUDES) $(FLAGS) -c ./src/memory/heap/kheap.c \
-		-o ./build/memory/heap/kheap.o
-
-./build/memory/paging/paging.o: ./src/memory/paging/paging.c
-		i686-elf-gcc $(INCLUDES) $(FLAGS) -c ./src/memory/paging/paging.c \
-		-o ./build/memory/paging/paging.o
-
-./build/memory/paging/paging.asm.o: ./src/memory/paging/paging.asm
-	nasm -f elf -g ./src/memory/paging/paging.asm -o ./build/memory/paging/paging.asm.o
-
-./build/io/io.asm.o: ./src/io/io.asm
-	nasm -f elf -g ./src/io/io.asm -o ./build/io/io.asm.o
-
-./build/task/tss.asm.o: ./src/task/tss.asm
-	nasm -f elf -g ./src/task/tss.asm -o ./build/task/tss.asm.o
-
-./build/task/task.asm.o: ./src/task/task.asm
-	nasm -f elf -g ./src/task/task.asm -o ./build/task/task.asm.o
-
-./build/task/task.o: ./src/task/task.c
-		i686-elf-gcc $(INCLUDES) $(FLAGS) -c ./src/task/task.c -o ./build/task/task.o
-
-./build/loader/formats/elf.o: ./src/loader/formats/elf.c
-		i686-elf-gcc $(INCLUDES) $(FLAGS) -c ./src/loader/formats/elf.c -o ./build/loader/formats/elf.o
-
-./build/loader/formats/elfloader.o: ./src/loader/formats/elfloader.c
-		i686-elf-gcc $(INCLUDES) $(FLAGS) -c ./src/loader/formats/elfloader.c -o ./build/loader/formats/elfloader.o
-
-./build/task/process.o: ./src/task/process.c
-		i686-elf-gcc $(INCLUDES) $(FLAGS) -c ./src/task/process.c -o ./build/task/process.o
-
-./build/disk/disk.o: ./src/disk/disk.c
-		i686-elf-gcc $(INCLUDES) $(FLAGS) -c ./src/disk/disk.c \
-		-o ./build/disk/disk.o
-
-./build/disk/streamer.o: ./src/disk/streamer.c
-		i686-elf-gcc $(INCLUDES) $(FLAGS) -c ./src/disk/streamer.c \
-		-o ./build/disk/streamer.o
-
-./build/myos_string/myos_string.o: ./src/myos_string/myos_string.c
-		i686-elf-gcc $(INCLUDES) $(FLAGS) -c ./src/myos_string/myos_string.c \
-		-o ./build/myos_string/myos_string.o
-
-./build/keyboard/keyboard.o: ./src/keyboard/keyboard.c
-		i686-elf-gcc $(INCLUDES) $(FLAGS) -c ./src/keyboard/keyboard.c \
-		-o ./build/keyboard/keyboard.o
-
-./build/keyboard/classic.o: ./src/keyboard/classic.c
-		i686-elf-gcc $(INCLUDES) $(FLAGS) -c ./src/keyboard/classic.c \
-		-o ./build/keyboard/classic.o
-
-./build/fs/pparser.o: ./src/fs/pparser.c
-		i686-elf-gcc $(INCLUDES) $(FLAGS) -c ./src/fs/pparser.c \
-		-o ./build/fs/pparser.o
-
-./build/fs/file.o: ./src/fs/file.c
-		i686-elf-gcc $(INCLUDES) $(FLAGS) -c ./src/fs/file.c \
-		-o ./build/fs/file.o
-
-./build/fs/fat/fat16.o: ./src/fs/fat/fat16.c
-		i686-elf-gcc $(INCLUDES) $(FLAGS) -c ./src/fs/fat/fat16.c \
-		-o ./build/fs/fat/fat16.o
+dirs:
+	@echo "Creating build dirs"
+	$(VERBOSE)mkdir -p $(OBJDIRS)
 
 user_programs:
-	cd ./programs/stdlib && $(MAKE) all
-	cd ./programs/blank && $(MAKE) all
-	cd ./programs/shell && $(MAKE) all
+	$(VERBOSE)cd ./programs/stdlib && $(MAKE) all $(DEVNULL)
+	$(VERBOSE)cd ./programs/blank && $(MAKE) all $(DEVNULL)
+	$(VERBOSE)cd ./programs/shell && $(MAKE) all $(DEVNULL)
 
 programs_clean:
-	cd ./programs/stdlib && $(MAKE) clean
-	cd ./programs/blank && $(MAKE) clean
-	cd ./programs/shell && $(MAKE) clean
+	$(VERBOSE)cd ./programs/stdlib && $(MAKE) clean $(DEVNULL)
+	$(VERBOSE)cd ./programs/blank && $(MAKE) clean $(DEVNULL)
+	$(VERBOSE)cd ./programs/shell && $(MAKE) clean $(DEVNULL)
 
 clean: programs_clean
-	rm -rf ./bin/*.bin
-	rm -rf ./build/kernelfull.o
-	rm -rf ${FILES}
+	$(VERBOSE)rm -rf ./bin/*.bin
+	$(VERBOSE)rm -rf $(BUILD)
+
+$(foreach dir,$(DIRS),$(eval \
+		$(call generateRulesC, \
+				$(addprefix $(BUILD)/, $(dir)), $(addprefix $(SRC)/, $(dir)))))
+
+$(foreach dir,$(DIRS),$(eval \
+		$(call generateRulesAsm, \
+				$(addprefix $(BUILD)/, $(dir)), $(addprefix $(SRC)/, $(dir)))))
